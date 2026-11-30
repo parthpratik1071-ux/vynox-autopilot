@@ -1,0 +1,24 @@
+[Script Info]
+Title: Classroom Tiger Standoff - Cinematic Thriller Short
+ScriptType: v4.00+
+WrapStyle: 0
+ScaledBorderAndShadow: yes
+YCbCr Matrix: TV.709
+PlayResX: 1080
+PlayResY: 1920
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: TitleBadge,DejaVu Sans,38,&H00FFFFFF,&H000000FF,&H90000000,&H60000000,-1,0,0,0,100,100,2,0,1,2.0,1.0,8,60,60,180,1
+Style: ThrillerYellow,DejaVu Sans,64,&H0000FFFF,&H000000FF,&H90050810,&H80000000,-1,0,0,0,100,100,1,0,1,3.5,2.0,2,80,80,540,1
+Style: ThrillerWhite,DejaVu Sans,62,&H00FFFFFF,&H000000FF,&H90050810,&H80000000,-1,0,0,0,100,100,1,0,1,3.5,2.0,2,80,80,540,1
+Style: CallToAction,DejaVu Sans,58,&H003CE0FF,&H000000FF,&H90050810,&H80000000,-1,0,0,0,100,100,1,0,1,3.5,2.0,2,80,80,540,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.30,0:00:03.50,TitleBadge,,0,0,180,,{\fad(300,500)}CINEMATIC ORIGINAL  |  {\c&H003CE0FF&}THE STANDOFF
+Dialogue: 1,0:00:00.20,0:00:04.20,ThrillerWhite,,0,0,540,,{\fad(250,200)}Normal school morning... {\c&H0000FFFF&}until the door opened.{\c&H00FFFFFF&}
+Dialogue: 1,0:00:04.50,0:00:08.80,ThrillerYellow,,0,0,540,,{\fad(200,200)}Nobody move. {\c&H00FFFFFF&}Don't make a single sound...
+Dialogue: 1,0:00:09.00,0:00:13.20,ThrillerWhite,,0,0,540,,{\fad(200,200)}One wrong breath... {\c&H000030FF&}and it's over.{\c&H00FFFFFF&}
+Dialogue: 1,0:00:13.50,0:00:16.80,ThrillerYellow,,0,0,540,,{\fad(200,200)}Fear has no place here.
+Dialogue: 1,0:00:16.90,0:00:18.00,CallToAction,,0,0,540,,{\fad(150,100)}PART 2 IN COMMENTS 👇
