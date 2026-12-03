@@ -75,10 +75,31 @@ def dispatch_next(force=False):
     QUEUE_DIR.mkdir(parents=True, exist_ok=True)
     ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
 
+    # 0. Shared Anti-Ban & Kill-Switch Gatekeeper
+    kill_switch = BASE_DIR / "projects" / "KILL_SWITCH"
+    if kill_switch.exists():
+        log("🚨 KILL_SWITCH active (projects/KILL_SWITCH). Halting reel dispatch to protect account.")
+        return False
+
+    cooldown_file = BASE_DIR / "projects" / "booster_cooldown.json"
+    if not force and cooldown_file.exists():
+        try:
+            with open(cooldown_file, "r", encoding="utf-8") as f:
+                cd_data = json.load(f)
+            if cd_data.get("active") and cd_data.get("cooldown_until"):
+                cd_until = datetime.datetime.fromisoformat(cd_data["cooldown_until"])
+                if cd_until.tzinfo is None:
+                    cd_until = cd_until.replace(tzinfo=IST)
+                if datetime.datetime.now(IST) < cd_until:
+                    log(f"🛡️ BAN-SHIELD ACTIVE until {cd_until.strftime('%Y-%m-%d %H:%M IST')} ({cd_data.get('reason', 'Cooldown')}). Preserving queue.")
+                    return False
+        except Exception:
+            pass
+
     # 1. Synchronize with remote repository to prevent duplicate dispatches
     try:
         import subprocess
-        subprocess.run(["git", "pull", "--rebase", "origin", "main"], cwd=str(BASE_DIR), capture_output=True, timeout=15)
+        subprocess.run(["git", "pull", "--rebase", "--autostash", "origin", "main"], cwd=str(BASE_DIR), capture_output=True, timeout=15)
     except Exception as e:
         log(f"⚠️ Git sync skipped: {e}")
 
@@ -308,13 +329,26 @@ def dispatch_next(force=False):
     if not music_query and " - " in data.get("title", ""):
         music_query = data.get("title", "").split(" - ")[-1]
 
-    media = insta_local_post.upload_reel(
-        cl,
-        video_path=video_path,
-        caption=caption,
-        thumbnail_path=cover_path,
-        music_query=music_query
-    )
+    try:
+        media = insta_local_post.upload_reel(
+            cl,
+            video_path=video_path,
+            caption=caption,
+            thumbnail_path=cover_path,
+            music_query=music_query
+        )
+    except Exception as up_err:
+        if insta_local_post.is_restriction_error(up_err):
+            cd_until = datetime.datetime.now(IST) + datetime.timedelta(hours=48)
+            cd_path = BASE_DIR / "projects" / "booster_cooldown.json"
+            cd_path.write_text(json.dumps({
+                "active": True,
+                "activated_at": datetime.datetime.now(IST).isoformat(),
+                "cooldown_until": cd_until.isoformat(),
+                "reason": f"Upload restriction: {up_err}",
+            }, indent=2))
+            log(f"🛡️ BAN-SHIELD TRIPPED (48h) on upload restriction: {up_err}")
+        raise
 
     reel_url = f"https://www.instagram.com/reel/{media.code}/"
     log(f"✅ Reel posted successfully: {reel_url}")

@@ -6,9 +6,14 @@ on:
     - cron: '30 4 * * *'
   workflow_dispatch:
 
+concurrency:
+  group: vynox_trend_producer
+  cancel-in-progress: false
+
 jobs:
   trend_producer:
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     permissions:
       contents: write
     env:

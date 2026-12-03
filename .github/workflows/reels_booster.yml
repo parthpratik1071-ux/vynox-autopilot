@@ -32,6 +32,18 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      - name: Check Kill Switch & Anti-Ban Jitter
+        run: |
+          if [ -f "projects/KILL_SWITCH" ]; then
+            echo "🚨 KILL_SWITCH is active. Exiting safely."
+            exit 0
+          fi
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            JITTER=$((RANDOM % 30 + 10))
+            echo "⏳ [Anti-Ban] Applying ${JITTER}s human jitter..."
+            sleep "$JITTER"
+          fi
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -79,6 +91,10 @@ jobs:
           INSTA_GRAPH_ACCESS_TOKEN: ${{ secrets.INSTA_GRAPH_ACCESS_TOKEN }}
           INSTA_IG_USER_ID: ${{ secrets.INSTA_IG_USER_ID }}
         run: |
+          if [ -f "projects/KILL_SWITCH" ]; then
+            echo "🚨 KILL_SWITCH is active. Halting booster."
+            exit 0
+          fi
           ARGS="--max-likes 5"
           if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
             ARGS="$ARGS --dry-run"

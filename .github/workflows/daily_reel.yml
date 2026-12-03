@@ -21,9 +21,14 @@ on:
         type: boolean
         default: true
 
+concurrency:
+  group: vynox_daily_reel
+  cancel-in-progress: false
+
 jobs:
   publish:
     runs-on: ubuntu-24.04
+    timeout-minutes: 12
     permissions:
       contents: write
     env:
@@ -111,13 +116,13 @@ jobs:
         run: |
           git config --global user.name "Vynox Bot"
           git config --global user.email "bot@vynox.ai"
-          # Only stage queue and archive modifications (actual releases)
-          git add projects/queue/ projects/archive/ projects/duplicate_registry.json
+          # Only stage queue, archive, or anti-ban cooldown changes
+          git add projects/queue/ projects/archive/ projects/duplicate_registry.json projects/booster_cooldown.json || true
           if ! git diff --cached --quiet; then
-            git add projects/daily_dispatcher.log projects/auth_status.json
+            git add projects/daily_dispatcher.log projects/auth_status.json || true
             git commit -m "Automated daily Reel dispatched & auth synced [skip ci]"
             git pull --rebase --autostash origin main || true
-            git push origin HEAD:main
+            git push origin HEAD:main || true
           else
             echo "No queue or archive changes (no Reel dispatched); skipping empty commit."
           fi

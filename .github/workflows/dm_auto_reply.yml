@@ -1,0 +1,117 @@
+name: Vynox Anti-Ban DM Auto-Reply & Comment Funnel
+
+on:
+  schedule:
+    # Waking IST hours only (skips 01:30 - 07:00 IST sleep window):
+    # 10:15, 13:15, 16:15, 19:15, 22:15 IST -> 04:45, 07:45, 10:45, 13:45, 16:45 UTC
+    - cron: '45 4,7,10,13,16 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (inspect inbox & requests without sending replies)'
+        required: false
+        type: boolean
+        default: false
+      max_actions:
+        description: 'Max safe actions per run (anti-ban cap)'
+        required: false
+        type: string
+        default: '3'
+
+concurrency:
+  group: vynox_dm_auto_reply
+  cancel-in-progress: false
+
+jobs:
+  dm_sweep:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      TZ: 'Asia/Kolkata'
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Check Emergency Kill Switch & Anti-Ban Jitter
+        run: |
+          if [ -f "projects/KILL_SWITCH" ]; then
+            echo "🚨 KILL_SWITCH is active. Exiting safely."
+            exit 0
+          fi
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            JITTER=$((RANDOM % 35 + 10))
+            echo "⏳ [Anti-Ban] Applying ${JITTER}s human jitter..."
+            sleep "$JITTER"
+          fi
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Restore Vynox Instagram Session
+        env:
+          INSTA_SESSION_DATA: ${{ secrets.INSTA_SESSION_JSON }}
+        run: |
+          mkdir -p ~/.config/stickman_video_director
+          python3 - <<'PYEOF'
+          import base64, json, os
+          from pathlib import Path
+
+          sess_p = Path.home() / '.config' / 'stickman_video_director' / 'insta_session.json'
+          val = os.environ.get('INSTA_SESSION_DATA', '').strip()
+          if not val:
+              print('⚠️ INSTA_SESSION_JSON secret is empty or unset.')
+          else:
+              data = None
+              try:
+                  data = json.loads(val)
+              except Exception:
+                  try:
+                      data = json.loads(base64.b64decode(val).decode())
+                  except Exception as e:
+                      print(f'⚠️ Failed to parse session JSON: {e}')
+              if data:
+                  with open(sess_p, 'w') as f:
+                      json.dump(data, f)
+                  sess_p.chmod(0o600)
+                  print('✅ Restored @vynox_00000 session for DM Funnel.')
+          PYEOF
+
+      - name: Run Non-Family Fan DM & Comment-to-DM Engine
+        env:
+          INSTA_USERNAME: ${{ secrets.INSTA_USERNAME }}
+          INSTA_PASSWORD: ${{ secrets.INSTA_PASSWORD }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          if [ -f "projects/KILL_SWITCH" ]; then
+            echo "🚨 KILL_SWITCH active. Skipping."
+            exit 0
+          fi
+          ARGS="--mode all --max-actions ${{ github.event.inputs.max_actions || '3' }}"
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            ARGS="$ARGS --dry-run"
+          fi
+          python3 scripts/dm_auto_reply.py $ARGS
+
+      - name: Sync DM State, Sentinel Logs & Ban-Shield
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add projects/dm_seen_vynox_00000.json projects/dm_contacted_users.json projects/comment_funnel_processed.json projects/booster_cooldown.json projects/sentinel_audit.log projects/sentinel_status.json projects/auth_status.json || true
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(dm): sync non-family DM state & sentinel audit [skip ci]"
+            git pull --rebase --autostash origin main || true
+            git push origin HEAD:main || true
+          else
+            echo "No DM state changes to commit."
+          fi

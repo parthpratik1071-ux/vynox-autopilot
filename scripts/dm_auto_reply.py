@@ -1,20 +1,23 @@
 #!/usr/bin/env python3
 """
 NexoraAI Anti-Ban & Human-Like Instagram DM Funnel Engine (@vynox_00000)
+Replies to ALL non-family fan/creator DMs & Reel shares + Comment-to-DM requests.
+
 Core Design Tenets:
-1. 🛡️ STRICT FRIEND & FAMILY SHIELD:
-   NEVER reacts, likes, or sends automated replies to friends, family, or people the creator follows.
-   Manual human chat is preserved 100% untouched for friends.
+1. 🛡️ STRICT FAMILY & FRIEND SHIELD ("DM all EXCEPT family"):
+   - NEVER reacts, likes, or sends automated replies to family members, siblings,
+     protected threads (`STRICT_BLACKLIST_THREADS`), `dm_ignored_users.json`,
+     surname/family-name markers (`palak`, `paras`, `thakur`), managed accounts
+     (`pratikparth_12`, `vynox_00000`), or anyone `@vynox_00000` follows (`following_set`).
+   - Every outgoing reply passes through `SentinelGuardianAI.pre_send_audit` AND
+     triggers `audit_and_purge_recent_sent` afterward.
 2. 🛡️ IRONCLAD ANTI-BAN ARCHITECTURE:
-   - Sleep window: 01:30 AM to 07:00 AM IST (zero automated actions while humans sleep).
-   - Rate limit: Capped at max 3 DMs & 3 Comment replies per run.
-   - Human pacing: 8.0 to 18.0 seconds randomized typing delays.
-   - Contacted memory: Never sends automated link DMs to the same user twice within 7 days.
-   - Dynamic message mutation: Unique hash per send with randomized emojis & phrasing to evade spam filters.
-   - 48-Hour Ban-Shield auto-circuit breaker on any restriction / challenge signal.
-3. 💬 COMMENT-TO-DM AUTOMATION:
-   Detects "WALLPAPER" / "PRESET" comments from fans, likes the comment, replies naturally,
-   and delivers the 4K link straight to their DM.
+   - Respects `projects/KILL_SWITCH` and shared 48-hour `projects/booster_cooldown.json`.
+   - Nighttime Sleep Window: 01:30 AM to 07:00 AM IST (zero automated actions).
+   - Rate limit: capped at max 3 DMs & 3 Comment replies per run.
+   - Smart Thread Batching: sends AT MOST 1 reply per conversation burst (likes only latest).
+   - Unsolicited Cold-Promo Filter: marks spam/cold outreach seen quietly without replying.
+   - Human pacing: randomized reading & typing delays + unique anti-spam emoji hash per send.
 """
 
 import argparse
@@ -31,6 +34,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR / "scripts"))
 
 import insta_local_post
+from nexora_sentinel_guardian import sentinel_ai
 
 PROJECTS_DIR = BASE_DIR / "projects"
 CONFIG_FILE = PROJECTS_DIR / "dm_funnel_config.json"
@@ -39,10 +43,11 @@ SEEN_MESSAGES_FILE = PROJECTS_DIR / "dm_seen_vynox_00000.json"
 PROCESSED_COMMENTS_FILE = PROJECTS_DIR / "comment_funnel_processed.json"
 CONTACTED_USERS_FILE = PROJECTS_DIR / "dm_contacted_users.json"
 COOLDOWN_FILE = PROJECTS_DIR / "booster_cooldown.json"
+KILL_SWITCH_FILE = PROJECTS_DIR / "KILL_SWITCH"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 DEFAULT_CONFIG = {
-    "version": "1.0.0",
+    "version": "1.1.0",
     "account": "vynox_00000",
     "links": {
         "wallpaper_link": "https://drive.google.com/drive/folders/1-vynox-4k-aesthetic-wallpapers?usp=sharing",
@@ -54,55 +59,53 @@ DEFAULT_CONFIG = {
         "wallpaper": [
             "wallpaper", "wallpapers", "wp", "wall", "lockscreen",
             "homescreen", "4k photo", "photo chahiye", "wallpaper bhejo",
-            "pic chahiye", "image", "photo"
+            "pic chahiye", "image", "photo",
         ],
         "preset": [
             "preset", "presets", "cc", "color grade", "lut", "luts",
-            "capcut", "project file", "settings", "qr code"
+            "capcut", "project file", "settings", "qr code",
         ],
         "music_collab": [
             "collab", "collaboration", "promote", "promotion", "paid promo",
-            "audio promote", "song promo", "track feature"
+            "audio promote", "song promo", "track feature",
         ],
         "song_inquiry": [
             "song name", "which song", "audio name", "track name",
-            "gaana", "gana konsa", "background music", "bgm"
+            "gaana", "gana konsa", "background music", "bgm",
         ],
         "appreciation": [
             "insane", "op", "bawal", "gazab", "mast", "crazy", "fire",
-            "love your art", "underrated", "best edit", "hard", "shandar", "superb"
+            "love your art", "underrated", "best edit", "hard", "shandar", "superb",
         ],
     },
     "dm_responses": {
         "wallpaper": [
-            "Hey! 🖤 Here is the uncompressed 4K wallpaper pack for phone & desktop:\n{wallpaper_link}\n\nHope you love the details! Let me know which frame you set as your lockscreen 🎧✨",
-            "Here you go bro! 🥀 Grab the 4K wallpapers from our latest animations here:\n{wallpaper_link}\n\nDrop a follow or share if you vibe with the art, more dropping tonight! 🖤📲",
-            "Sent with love! 🤍 Here's the direct link to the 4K wallpapers:\n{wallpaper_link}\n\nEnjoy the details! More living 2D art on the way 🌌✨",
+            "Hey! 🖤 Here is the uncompressed 4K wallpaper pack for phone & desktop:\n{wallpaper_link}\n\nHope you love the details! Let me know which frame you set as your lockscreen",
+            "Here you go bro! 🥀 Grab the 4K wallpapers from our latest visuals here:\n{wallpaper_link}\n\nDrop a follow or share if you vibe with the art, more dropping tonight!",
+            "Sent with love! 🤍 Here's the direct link to the 4K wallpapers:\n{wallpaper_link}\n\nEnjoy the details! More cinema edits on the way",
         ],
         "preset": [
-            "Here is the creator edit preset pack (Color Grade CC + CapCut / Premiere LUTs) 🎬✨:\n{preset_link}\n\nTag @vynox_00000 if you make an edit with it so we can show love! 🔥",
-            "Got you covered! Here's the 4K CC preset and grading settings 🎧:\n{preset_link}\n\nCan't wait to see what you create with it! 🖤",
+            "Here is the creator edit preset pack (Color Grade CC + CapCut / Premiere LUTs) 🎬✨:\n{preset_link}\n\nTag @vynox_00000 if you make an edit with it so we can show love!",
+            "Got you covered! Here's the 4K CC preset and grading settings 🎧:\n{preset_link}\n\nCan't wait to see what you create with it!",
         ],
         "music_collab": [
-            "Hey! 🎵 We would love to collaborate! For music placements, audio features, and brand inquiries, email us at {music_collab_email} or drop the track link right here! (We accept Amazon Pay Gift Cards / Google Play codes) 🎧✨",
-            "Thanks for reaching out! 🖤 Send your track link here or ping us at {music_collab_email} with the details. We do indie track placements & accept Amazon Pay redeem codes! 🥀",
+            "Hey! 🎵 We would love to collaborate! For music placements, audio features, and brand inquiries, email us at {music_collab_email} or drop the track link right here!",
+            "Thanks for reaching out! 🖤 Send your track link here or ping us at {music_collab_email} with the details!",
         ],
         "song_inquiry": [
-            "Hey! The track name and artist are credited in the caption and reel audio tag 🎧✨ We post pure indie & romantic masterpieces every day at 7:30 & 9:45 PM!",
-            "Track details are right in the caption! 🥀 Check out our highlights for our curated indie playlist 🖤",
+            "Hey! The track name and artist are credited in the caption and reel audio tag 🎧✨ New reels drop every evening at 6:30 & 8:45 PM!",
+            "Track details are right in the caption and audio tag! 🥀 Glad you liked the vibe!",
         ],
         "appreciation": [
-            "Thank you so much! Really means the world 🖤 More living 2D anime animations dropping tonight at 7:30 & 9:45 PM. Stay tuned! 🥀✨",
-            "Appreciate the love bro! 🤍 We put heart and soul into every frame. Stay tuned for tonight's release! 🎧",
-            "Thank you! Drop a follow and share with someone who loves this vibe 🖤✨",
+            "Thank you so much! Really means the world 🖤 More 3D cinema reels dropping tonight. Stay tuned!",
+            "Appreciate the love! 🤍 We put heart and soul into every frame. Stay tuned for the next drop!",
+            "Thank you! Glad you liked it — more photorealistic 3D storytelling on the way!",
         ],
         "casual_reel_reply": [
-            "😂😂",
+            "🔥🖤",
             "bro this is wild 🔥",
-            "lmao good one 😂",
-            "haha saw this!",
-            "too accurate fr 💀",
-            "✨🪔",
+            "love this vibe 🎬✨",
+            "appreciate you sharing this! 🖤",
         ],
     },
     "comment_replies": [
@@ -114,54 +117,100 @@ DEFAULT_CONFIG = {
     ],
 }
 
-DEFAULT_IGNORED = {
-    "paras_kumar_thakur", "palak", "palak_thakur",
-    "sarthak", "navneet", "jisan", "tiwari", "arpit",
+# Strict Family & Personal Circle Exclusion (NEVER auto-DM)
+FAMILY_AND_FRIEND_TOKENS = {
+    "paras_kumar_thakur", "palak", "palak_thakur", "thakur",
+    "sarthak", "navneet", "jisan", "jishan", "tiwari", "arpit",
     "sharma", "shadox", "roxit", "rohit", "akap", "akash",
-    "pratikparth", "pratikparth_12", "vynox_00000"
+    "pratikparth", "pratikparth_12", "vynox_00000",
+    "35566427576", "16183885323",
 }
 
-RANDOM_EMOJI_POOL = ["🖤✨", "🥀💫", "🎧🌌", "🤍📲", "✨🪔", "🥀🖤", "🤍✨", "🎧✨"]
+FAMILY_THREAD_IDS = {
+    "340282366841710301244276067887556527788",
+}
+
+COLD_SPAM_SIGNALS = [
+    "follow me so you don't miss",
+    "put on your resume",
+    "whats your best email",
+    "what's your best email",
+    "send the guide over",
+    "crypto",
+    "forex",
+    "dm for promo",
+    "cheap followers",
+]
+
+RANDOM_EMOJI_POOL = ["🖤✨", "🥀💫", "🎧🌌", "🤍📲", "✨🎬", "🥀🖤", "🤍✨", "🎧✨"]
+
+
+def load_config() -> dict:
+    if CONFIG_FILE.exists():
+        try:
+            with open(CONFIG_FILE, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return DEFAULT_CONFIG
 
 
 def load_ignored_users() -> set:
-    ignored = set(DEFAULT_IGNORED)
+    ignored = set(FAMILY_AND_FRIEND_TOKENS)
     if IGNORED_USERS_FILE.exists():
         try:
             with open(IGNORED_USERS_FILE, "r", encoding="utf-8") as f:
                 data = json.load(f)
                 if isinstance(data, list):
-                    ignored.update([str(u).lower().strip() for u in data])
+                    ignored.update([str(u).lower().strip() for u in data if u])
         except Exception:
             pass
     return ignored
 
 
-def is_friend_or_family(username: str, user_id: str = "", following_set: set | None = None) -> bool:
+def is_friend_or_family(
+    username: str,
+    user_id: str = "",
+    full_name: str = "",
+    thread_id: str = "",
+    thread_title: str = "",
+    following_set: set | None = None,
+) -> bool:
     """
-    Returns True if user is a friend, family member, or someone the account follows.
-    Automated replies are strictly FORBIDDEN for friends.
+    Returns True if user/thread belongs to family, protected contacts,
+    managed accounts, or someone `@vynox_00000` follows.
+    Automated replies are strictly FORBIDDEN for them.
     """
+    if str(thread_id).strip() in FAMILY_THREAD_IDS:
+        return True
+
     u_clean = (username or "").lower().strip()
+    fn_clean = (full_name or "").lower().strip()
+    tt_clean = (thread_title or "").lower().strip()
     uid_clean = str(user_id or "").strip()
 
     ignored = load_ignored_users()
 
-    # 1. Ignored list matching (family, close brothers, personal accounts)
-    if any(ign in u_clean for ign in ignored) or uid_clean in ignored:
+    if uid_clean in ignored:
         return True
 
-    # 2. Account following list: people you follow are friends/fellow creators
+    for ign in ignored:
+        if ign and (ign in u_clean or ign in fn_clean or ign in tt_clean):
+            return True
+
     if following_set and (u_clean in following_set or uid_clean in following_set):
         return True
 
     return False
 
 
+def is_cold_outreach_spam(text: str) -> bool:
+    low = (text or "").lower()
+    return any(sig in low for sig in COLD_SPAM_SIGNALS)
+
+
 def is_sleep_window(now_ist: datetime | None = None) -> bool:
-    """
-    Returns True during late night hours (01:30 AM to 07:00 AM IST) when real humans are asleep.
-    """
+    """Zero automated actions during 01:30 AM - 07:00 AM IST."""
     if now_ist is None:
         now_ist = datetime.now(IST)
     mins = now_ist.hour * 60 + now_ist.minute
@@ -169,6 +218,9 @@ def is_sleep_window(now_ist: datetime | None = None) -> bool:
 
 
 def is_booster_paused() -> bool:
+    if KILL_SWITCH_FILE.exists():
+        print("🚨 [KILL-SWITCH] projects/KILL_SWITCH active. Halting DM actions.")
+        return True
     if not COOLDOWN_FILE.exists():
         return False
     try:
@@ -290,17 +342,7 @@ def format_response(template: str, links: dict) -> str:
 
 
 def mutate_message_for_antispam(template: str, links: dict) -> str:
-    """
-    Subtly mutates spacing, punctuation, and closing emojis to ensure
-    every automated message has a unique text hash to bypass Instagram's spam filter.
-    """
-    formatted = template.format(
-        wallpaper_link=links.get("wallpaper_link", ""),
-        preset_link=links.get("preset_link", ""),
-        music_collab_email=links.get("music_collab_email", ""),
-        bento_portfolio=links.get("bento_portfolio", ""),
-    )
-    # Add random closing emoji variation
+    formatted = format_response(template, links)
     closing_emoji = random.choice(RANDOM_EMOJI_POOL)
     if not formatted.endswith(closing_emoji):
         formatted = f"{formatted.rstrip()} {closing_emoji}"
@@ -308,171 +350,239 @@ def mutate_message_for_antispam(template: str, links: dict) -> str:
 
 
 def get_account_following(cl, user_id: str) -> set:
-    """Fetches and caches the usernames of accounts the user follows (friends & VIPs)."""
     try:
         following_dict = cl.user_following(user_id, amount=200)
-        return {str(getattr(u, "username", "")).lower() for u in following_dict.values()}
+        res = set()
+        for uid, u in following_dict.items():
+            res.add(str(uid))
+            uname = str(getattr(u, "username", "")).lower().strip()
+            if uname:
+                res.add(uname)
+        return res
     except Exception:
         return set()
 
 
-def process_inbox(cl=None, dry_run=False, max_actions=3) -> int:
-    """
-    Sweeps inbox with human pacing, friend exclusion, and anti-ban safeguards.
-    """
-    if is_sleep_window():
-        print("🌙 [Anti-Ban] Nighttime sleep window (01:30–07:00 IST). Skipping inbox sweep.")
-        return 0
-
-    if is_booster_paused():
-        print("🛡️ [Ban-Shield] Auto-reply paused due to active cooldown.")
-        return 0
-
-    config = DEFAULT_CONFIG
-    if CONFIG_FILE.exists():
-        try:
-            with open(CONFIG_FILE, "r", encoding="utf-8") as f:
-                config = json.load(f)
-        except Exception:
-            pass
-
+def _draft_fan_reply(combined_text: str, is_reel_or_media: bool, config: dict) -> tuple[str | None, str]:
     links = config.get("links", {})
     keywords = config.get("keywords", {})
     responses = config.get("dm_responses", {})
 
+    matched = match_intent(combined_text, keywords)
+    if matched and matched in responses:
+        tpl = random.choice(responses[matched])
+        return mutate_message_for_antispam(tpl, links), f"intent:{matched}"
+
+    if is_reel_or_media and not combined_text.strip():
+        tpl = random.choice(responses.get("casual_reel_reply", ["🔥🖤", "love this vibe 🎬✨"]))
+        return tpl, "reel_share"
+
+    if len(combined_text.strip()) >= 2:
+        tpl = random.choice(responses.get("appreciation", DEFAULT_CONFIG["dm_responses"]["appreciation"]))
+        return mutate_message_for_antispam(tpl, links), "fan_general_reply"
+
+    return None, "none"
+
+
+def process_inbox(cl=None, dry_run=False, max_actions=3, include_requests=True) -> int:
+    """
+    Sweeps primary inbox + non-family pending requests with strict Family & Friend Shield,
+    Sentinel audit, thread burst batching (1 reply per thread), and anti-ban pacing.
+    """
+    if is_sleep_window() or is_booster_paused():
+        return 0
+
+    config = load_config()
     if cl is None:
         cl = insta_local_post.get_client()
 
     my_user_id = str(cl.user_id)
+    my_username = str(getattr(cl, "username", "") or "vynox_00000")
     seen_ids = load_seen(SEEN_MESSAGES_FILE)
     following_set = get_account_following(cl, my_user_id)
 
-    print(f"📬 [Inbox-Engine] Scanning threads for @{cl.user_info(my_user_id).username}...")
-    threads = cl.direct_threads(amount=8)
+    print(f"📬 [Inbox-Engine] Scanning DMs for @{my_username} (Strict Family & Friend Shield ACTIVE)...")
+
+    thread_entries = []
+    try:
+        for t in cl.direct_threads(amount=10):
+            thread_entries.append((t, False))
+    except Exception as e:
+        print(f"⚠️ Error fetching direct_threads: {e}")
+
+    if include_requests:
+        try:
+            for t in cl.direct_pending_inbox(amount=5):
+                thread_entries.append((t, True))
+        except Exception as e:
+            print(f"⚠️ Error fetching pending inbox: {e}")
+
     actions = 0
+    seen_dirty = False
 
-    for t in threads:
-        users = [u.username for u in t.users if getattr(u, "username", None)]
-        user_ids = [str(getattr(u, "pk", "") or getattr(u, "id", "")) for u in t.users]
-
-        # 🛡️ Skip official bots
-        if any(u.lower() in ["meta ai", "instagram"] for u in users):
-            continue
-
-        # 🛡️ FRIEND & FAMILY SHIELD: Never touch friends, family, or followed accounts
-        is_friend = any(
-            is_friend_or_family(u, uid, following_set)
-            for u, uid in zip(users or [""], user_ids or [""])
-        )
-        if is_friend:
-            print(f"   🛡️ [Friend-Protection] Skipped @{users} (Friend/VIP detected - manual human chat only).")
-            continue
-
+    for t, is_pending in thread_entries:
         thread_id = str(t.id)
-        messages = cl.direct_messages(thread_id, amount=4)
+        thread_title = getattr(t, "thread_title", "") or ""
+        users_obj = [u for u in (t.users or []) if str(getattr(u, "pk", "") or getattr(u, "id", "")) != my_user_id]
+        usernames = [str(getattr(u, "username", "") or "") for u in users_obj]
 
-        for msg in messages:
-            msg_id = str(msg.id)
-            sender_id = str(msg.user_id)
+        # Skip official system threads
+        if any(u.lower() in ["meta ai", "instagram"] for u in usernames):
+            continue
 
-            if sender_id == my_user_id or msg_id in seen_ids:
+        # 🛡️ STRICT FAMILY & FRIEND SHIELD
+        protected = any(
+            is_friend_or_family(
+                username=getattr(u, "username", ""),
+                user_id=str(getattr(u, "pk", "") or getattr(u, "id", "")),
+                full_name=getattr(u, "full_name", ""),
+                thread_id=thread_id,
+                thread_title=thread_title,
+                following_set=following_set,
+            )
+            for u in users_obj
+        ) or is_friend_or_family("", "", "", thread_id=thread_id, thread_title=thread_title, following_set=following_set)
+
+        if protected:
+            print(f"   🛡️ [Family/Friend-Shield] Protected & Skipped thread {thread_id} (@{usernames})")
+            continue
+
+        try:
+            messages = list(getattr(t, "messages", None) or [])
+            if not messages:
+                messages = cl.direct_messages(thread_id, amount=6)
+        except Exception:
+            continue
+
+        unprocessed = []
+        for m in messages:
+            mid = str(m.id)
+            sender_id = str(getattr(m, "user_id", ""))
+            m_type = str(getattr(m, "item_type", "")).lower()
+            if sender_id == my_user_id or mid in seen_ids or "action_log" in m_type or "call" in m_type:
                 continue
+            unprocessed.append(m)
 
-            # Anti-Spam: Never re-message the same user within 7 days
-            if was_contacted_recently(sender_id):
-                seen_ids.add(msg_id)
-                continue
+        if not unprocessed:
+            continue
 
-            item_type = str(msg.item_type).lower()
-            msg_text = getattr(msg, "text", "") or ""
-            sender_name = users[0] if users else sender_id
-            print(f"\n📩 Fan Message from @{sender_name} [{item_type}]: \"{msg_text}\"")
+        # Sort oldest -> newest so we process the burst coherently once
+        unprocessed.sort(key=lambda m: getattr(m, "timestamp", 0) or 0)
+        primary_sender_obj = users_obj[0] if users_obj else None
+        sender_id = str(getattr(primary_sender_obj, "pk", "") or getattr(unprocessed[-1], "user_id", ""))
+        sender_name = str(getattr(primary_sender_obj, "username", "") or sender_id)
 
-            is_reel_or_media = any(k in item_type for k in ["clip", "xma_clip", "media_share", "media", "video"])
-            is_text = "text" in item_type
+        # Mark all burst messages as seen after checking cooldown/spam
+        if was_contacted_recently(sender_id):
+            for m in unprocessed:
+                seen_ids.add(str(m.id))
+                seen_dirty = True
+            continue
 
-            # 1. Realistic human delay before like (8–14 seconds)
-            delay = random.uniform(8.0, 14.0)
-            print(f"   ⏳ [Human-Pacing] Simulating reading time ({delay:.1f}s)...")
-            if not dry_run:
-                time.sleep(delay)
-                try:
-                    cl.direct_message_like(thread_id, msg.id)
-                    print(f"   ❤️ Liked fan message from @{sender_name}")
-                except Exception as e:
-                    print(f"   ⚠️ Could not like message: {e}")
-                    if insta_local_post.is_restriction_error(e):
-                        trip_ban_shield(str(e))
-                        return actions
+        combined_text = " ".join(
+            (getattr(m, "text", "") or "").strip()
+            for m in unprocessed
+            if (getattr(m, "text", "") or "").strip()
+        )
 
-            # 2. Determine human creator reply
-            reply_text = None
-            matched = match_intent(msg_text, keywords)
+        # Skip unsolicited cold outreach spam silently
+        if combined_text and is_cold_outreach_spam(combined_text):
+            print(f"   🧹 [Spam-Filter] Marked cold outreach from @{sender_name} seen without replying.")
+            for m in unprocessed:
+                seen_ids.add(str(m.id))
+                seen_dirty = True
+            continue
 
-            if matched and matched in responses:
-                tpl = random.choice(responses[matched])
-                reply_text = mutate_message_for_antispam(tpl, links)
-                print(f"   🎯 Intent matched: [{matched}]")
-            elif is_reel_or_media:
-                reply_text = random.choice(responses.get("casual_reel_reply", ["🔥🖤", "😂😂"]))
-                print("   🎬 Authentic creator reaction to shared Reel")
-            elif is_text and len(msg_text) > 2:
-                reply_text = random.choice(responses.get("appreciation", [
-                    "Thank you so much! Really appreciate the love 🖤 More animations dropping tonight!"
-                ]))
-                print("   💬 Friendly creator appreciation")
+        latest_msg = unprocessed[-1]
+        latest_type = str(getattr(latest_msg, "item_type", "")).lower()
+        is_reel_or_media = any(k in latest_type for k in ["clip", "xma_clip", "media_share", "media", "video", "generic_xma"])
 
-            if reply_text:
-                if dry_run:
-                    print(f"   [DRY-RUN] Would send reply:\n   \"{reply_text}\"")
-                else:
-                    typing_delay = random.uniform(6.0, 12.0)
-                    print(f"   ⏳ [Human-Pacing] Simulating typing delay ({typing_delay:.1f}s)...")
-                    time.sleep(typing_delay)
-                    try:
-                        cl.direct_send(reply_text, thread_ids=[int(thread_id)])
-                        record_contacted_user(sender_id)
-                        print(f"   💬 Sent reply to @{sender_name}:\n      \"{reply_text.splitlines()[0]}...\"")
-                    except Exception as e:
-                        print(f"   ⚠️ Failed to send DM reply: {e}")
-                        if insta_local_post.is_restriction_error(e):
-                            trip_ban_shield(str(e))
-                            return actions
+        reply_text, intent_label = _draft_fan_reply(combined_text, is_reel_or_media, config)
+        if not reply_text:
+            for m in unprocessed:
+                seen_ids.add(str(m.id))
+                seen_dirty = True
+            continue
 
-            seen_ids.add(msg_id)
+        # 👁️ Sentinel Guardian Pre-Send Gatekeeper
+        is_approved, audit_reason = sentinel_ai.pre_send_audit(
+            sender_account=my_username,
+            recipient_username=sender_name,
+            thread_id=thread_id,
+            message_text=reply_text,
+            item_type="text",
+        )
+        if not is_approved:
+            print(f"   🚫 [Sentinel Blocked] @{sender_name}: {audit_reason}")
+            continue
+
+        tag = "REQUEST" if is_pending else "INBOX"
+        print(f"\n📩 [{tag}] Fan @{sender_name} ({len(unprocessed)} msg(s)) [{intent_label}]: \"{combined_text[:80]}\"")
+
+        if dry_run:
+            print(f"   [DRY-RUN] Would like latest msg {latest_msg.id} and send 1 reply:\n   \"{reply_text}\"")
             actions += 1
-            if actions >= max_actions:
-                print(f"🛑 Reached safe action cap ({max_actions}) for this run.")
-                break
+        else:
+            if is_pending:
+                try:
+                    cl.direct_pending_approve([int(thread_id)])
+                    print(f"   ✅ Approved fan message request from @{sender_name}")
+                    time.sleep(random.uniform(2.0, 4.0))
+                except Exception as e:
+                    print(f"   ⚠️ Could not approve request: {e}")
+
+            delay = random.uniform(8.0, 14.0)
+            print(f"   ⏳ [Human-Pacing] Reading ({delay:.1f}s)...")
+            time.sleep(delay)
+            try:
+                cl.direct_message_like(thread_id, latest_msg.id)
+                print(f"   ❤️ Liked latest message from @{sender_name}")
+            except Exception as e:
+                print(f"   ⚠️ Like warning: {e}")
+                if insta_local_post.is_restriction_error(e):
+                    trip_ban_shield(str(e))
+                    break
+
+            typing_delay = random.uniform(6.0, 12.0)
+            print(f"   ⏳ [Human-Pacing] Typing ({typing_delay:.1f}s)...")
+            time.sleep(typing_delay)
+            try:
+                cl.direct_send(reply_text, thread_ids=[int(thread_id)])
+                record_contacted_user(sender_id)
+                for m in unprocessed:
+                    seen_ids.add(str(m.id))
+                seen_dirty = True
+                actions += 1
+                print(f"   💬 Sent reply to @{sender_name}: \"{reply_text.splitlines()[0]}\"")
+            except Exception as e:
+                print(f"   ⚠️ Failed to send DM reply: {e}")
+                if insta_local_post.is_restriction_error(e):
+                    trip_ban_shield(str(e))
+                    break
 
         if actions >= max_actions:
+            print(f"🛑 Reached safe action cap ({max_actions}) for this run.")
             break
 
-    save_seen(SEEN_MESSAGES_FILE, seen_ids)
-    print(f"✅ Inbox sweep complete. Processed {actions} message(s).")
+    if not dry_run and seen_dirty:
+        save_seen(SEEN_MESSAGES_FILE, seen_ids)
+
+    if not dry_run:
+        try:
+            sentinel_ai.audit_and_purge_recent_sent(cl, my_username, max_threads=10)
+        except Exception as e:
+            print(f"⚠️ Sentinel post-audit warning: {e}")
+
+    print(f"✅ Inbox sweep complete. Processed {actions} conversation(s).")
     return actions
 
 
 def sweep_funnel_comments(cl=None, dry_run=False, max_actions=3) -> int:
-    """
-    Comment-to-DM with strict friend exclusion, pacing, and 48-hr Ban-Shield.
-    """
-    if is_sleep_window():
-        print("🌙 [Anti-Ban] Nighttime sleep window (01:30–07:00 IST). Skipping comment funnel.")
+    """Comment-to-DM with strict family exclusion, pacing, Sentinel audit, and 48-hr Ban-Shield."""
+    if is_sleep_window() or is_booster_paused():
         return 0
 
-    if is_booster_paused():
-        print("🛡️ [Ban-Shield] Comment-to-DM paused due to active cooldown.")
-        return 0
-
-    config = DEFAULT_CONFIG
-    if CONFIG_FILE.exists():
-        try:
-            with open(CONFIG_FILE, "r", encoding="utf-8") as f:
-                config = json.load(f)
-        except Exception:
-            pass
-
+    config = load_config()
     links = config.get("links", {})
     keywords = config.get("keywords", {})
     dm_templates = config.get("dm_responses", {})
@@ -482,6 +592,7 @@ def sweep_funnel_comments(cl=None, dry_run=False, max_actions=3) -> int:
         cl = insta_local_post.get_client()
 
     my_user_id = str(cl.user_id)
+    my_username = str(getattr(cl, "username", "") or "vynox_00000")
     processed_comments = load_seen(PROCESSED_COMMENTS_FILE)
     following_set = get_account_following(cl, my_user_id)
 
@@ -489,9 +600,12 @@ def sweep_funnel_comments(cl=None, dry_run=False, max_actions=3) -> int:
 
     clips = []
     try:
-        clips = cl.user_clips(my_user_id, amount=4)
-    except Exception as e:
-        print(f"⚠️ Error fetching reels: {e}")
+        clips = cl.user_clips_v1(my_user_id, amount=4)
+    except Exception:
+        try:
+            clips = cl.user_clips(my_user_id, amount=4)
+        except Exception as e:
+            print(f"⚠️ Error fetching reels: {e}")
 
     actions = 0
 
@@ -499,7 +613,7 @@ def sweep_funnel_comments(cl=None, dry_run=False, max_actions=3) -> int:
         media_id = str(clip.pk)
         try:
             comments = cl.media_comments(media_id)
-        except Exception as e:
+        except Exception:
             continue
 
         for c in comments:
@@ -507,17 +621,15 @@ def sweep_funnel_comments(cl=None, dry_run=False, max_actions=3) -> int:
             c_user = getattr(c, "user", None)
             c_user_pk = str(getattr(c_user, "pk", None) or getattr(c, "user_id", ""))
             c_author = str(getattr(c_user, "username", "") or "unknown")
+            c_fullname = str(getattr(c_user, "full_name", "") or "")
 
-            # 🛡️ Skip own comments or already processed comments
             if not c_id or c_user_pk == my_user_id or c_id in processed_comments:
                 continue
 
-            # 🛡️ FRIEND SHIELD: Never auto-reply or DM personal friends/VIPs
-            if is_friend_or_family(c_author, c_user_pk, following_set):
-                print(f"   🛡️ [Friend-Protection] Skipped comment from @{c_author} (Friend/VIP).")
+            if is_friend_or_family(c_author, c_user_pk, c_fullname, following_set=following_set):
+                print(f"   🛡️ [Family/Friend-Shield] Skipped comment from @{c_author}.")
                 continue
 
-            # Anti-Spam: Never re-DM the same user within 7 days
             if was_contacted_recently(c_user_pk):
                 processed_comments.add(c_id)
                 continue
@@ -527,62 +639,57 @@ def sweep_funnel_comments(cl=None, dry_run=False, max_actions=3) -> int:
                 "wallpaper": keywords.get("wallpaper", []),
                 "preset": keywords.get("preset", []),
             })
-
             if not matched:
                 continue
 
-            print(f"   🎯 Found [{matched.upper()}] request from fan @{c_author}: \"{c_text}\"")
+            tpl = random.choice(dm_templates.get(matched, ["Here is your link 🖤:\n{wallpaper_link}"]))
+            dm_text = mutate_message_for_antispam(tpl, links)
 
+            is_approved, audit_reason = sentinel_ai.pre_send_audit(
+                sender_account=my_username,
+                recipient_username=c_author,
+                thread_id="",
+                message_text=dm_text,
+                item_type="text",
+            )
+            if not is_approved:
+                print(f"   🚫 [Sentinel Blocked] Comment DM to @{c_author}: {audit_reason}")
+                continue
+
+            print(f"   🎯 Found [{matched.upper()}] request from fan @{c_author}: \"{c_text}\"")
             if dry_run:
-                print(f"   [DRY-RUN] Would like comment {c_id}")
-                print(f"   [DRY-RUN] Would reply: \"{comment_replies[0]}\"")
-                print(f"   [DRY-RUN] Would DM @{c_author} the {matched} link")
-                processed_comments.add(c_id)
+                print(f"   [DRY-RUN] Would like, reply \"{comment_replies[0]}\", and DM @{c_author}")
                 actions += 1
                 if actions >= max_actions:
                     break
                 continue
 
-            # 1. Paced Like on comment ❤️ (8–14s delay)
-            delay = random.uniform(8.0, 14.0)
-            time.sleep(delay)
+            time.sleep(random.uniform(8.0, 14.0))
             try:
                 comment_target_pk = int(c_id) if str(c_id).isdigit() else c_id
                 cl.comment_like(comment_target_pk)
-                print(f"   ❤️ Liked comment from @{c_author}")
             except Exception as e:
-                print(f"   ⚠️ Could not like comment: {e}")
                 if insta_local_post.is_restriction_error(e):
                     trip_ban_shield(str(e))
                     return actions
 
-            # 2. Reply to comment publicly with human pacing
-            reply_delay = random.uniform(6.0, 12.0)
-            time.sleep(reply_delay)
+            time.sleep(random.uniform(6.0, 12.0))
             try:
                 comment_reply_text = random.choice(comment_replies)
                 reply_target_pk = int(c_id) if str(c_id).isdigit() else c_id
                 cl.media_comment(media_id, comment_reply_text, replied_to_comment_id=reply_target_pk)
-                print(f"   💬 Replied to comment: \"{comment_reply_text}\"")
             except Exception as e:
-                print(f"   ⚠️ Could not reply to comment: {e}")
                 if insta_local_post.is_restriction_error(e):
                     trip_ban_shield(str(e))
                     return actions
 
-            # 3. Direct Message delivery to the fan
-            tpl = random.choice(dm_templates.get(matched, ["Here is your link 🖤:\n{wallpaper_link}"]))
-            dm_text = mutate_message_for_antispam(tpl, links)
-
-            dm_delay = random.uniform(7.0, 15.0)
-            time.sleep(dm_delay)
+            time.sleep(random.uniform(7.0, 15.0))
             try:
                 target_uid = int(c_user_pk) if str(c_user_pk).isdigit() else c_user_pk
                 cl.direct_send(dm_text, user_ids=[target_uid])
                 record_contacted_user(c_user_pk)
                 print(f"   📬 Delivered {matched} link to @{c_author} via DM!")
             except Exception as e:
-                print(f"   ⚠️ Could not send DM to @{c_author}: {e}")
                 if insta_local_post.is_restriction_error(e):
                     trip_ban_shield(str(e))
                     return actions
@@ -590,13 +697,13 @@ def sweep_funnel_comments(cl=None, dry_run=False, max_actions=3) -> int:
             processed_comments.add(c_id)
             actions += 1
             if actions >= max_actions:
-                print(f"🛑 Reached safe action cap ({max_actions}) for comment funnel.")
                 break
 
         if actions >= max_actions:
             break
 
-    save_seen(PROCESSED_COMMENTS_FILE, processed_comments)
+    if not dry_run:
+        save_seen(PROCESSED_COMMENTS_FILE, processed_comments)
     print(f"✅ Comment-to-DM scan complete. Fulfilled {actions} funnel request(s).")
     return actions
 
@@ -611,6 +718,10 @@ def run(mode="all", dry_run=False, max_actions=3):
 
     if is_sleep_window():
         print("🌙 Nighttime in India (01:30–07:00 IST). Sleeping to mimic real human patterns.")
+        return 0
+
+    if is_booster_paused():
+        print("🛡️ Cooldown or Kill-Switch active. Halting safely.")
         return 0
 
     try:
