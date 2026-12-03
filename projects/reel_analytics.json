@@ -102,5 +102,17 @@
     "engagement_rate_pct": 1.13,
     "viral_tier": "🌱 Warming Up",
     "updated_at": "2026-12-02T18:17:53.605856+05:30"
+  },
+  "4044098188834873185": {
+    "code": "DgfheBOTZ9h",
+    "niche": "romantic_lofi",
+    "views": 55,
+    "likes": 0,
+    "comments": 0,
+    "engagement_rate_pct": 0.0,
+    "viral_tier": "🌱 Warming Up",
+    "updated_at": "2026-12-03T22:30:15.007206+05:30",
+    "hook_source": "template:romantic_lofi",
+    "hook_text": "Tag someone you'd send this track to without saying a word 🥀✨"
   }
 }

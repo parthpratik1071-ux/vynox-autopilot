@@ -36,5 +36,16 @@
       "4036785557610501556": 3.39
     },
     "updated_at": "2026-11-23T21:01:26.629936+05:30"
+  },
+  "template:romantic_lofi": {
+    "niche": "romantic_lofi",
+    "runs": 1,
+    "avg_engagement_pct": 0.0,
+    "best_views": 55,
+    "best_hook": "Tag someone you'd send this track to without saying a word 🥀✨",
+    "media_scores": {
+      "4044098188834873185": 0.0
+    },
+    "updated_at": "2026-12-03T22:30:15.007538+05:30"
   }
 }
