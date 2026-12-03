@@ -107,6 +107,70 @@ CURATED_TRENDING_CANDIDATES = [
             {"start": 16.5, "end": 21.5, "text": "Aur {\\c&H0055EEFF&}muskura jaati hain{\\c&H00FFFFFF&}..."}
         ],
         "caption": "Kyun teri yaadein aati hain, aur muskura jaati hain... 📸✨💛\n\nWarm bedroom fairy lights, Polaroid smiles, and moments that stay preserved forever in time. Tag your favorite memory. 🌻🤍\n\nArt & Animation: @vynox_00000\nSong: Kasoor • Prateek Kuhad\n\n#prateekkuhad #kasoor #acousticromance #2danimation #indieindia #aestheticlyrics #watercolorart #comfortreel #reelsindia #viralreels #explorepage"
+    },
+    {
+        "id": "sajde_faheem",
+        "title": "Sajde",
+        "artist": "Faheem Abdullah & Huzaif Nazar",
+        "query": "Faheem Abdullah Sajde official audio",
+        "start_sec": 35.0,
+        "duration": 22.0,
+        "theme": "Photorealistic 3D winter dusk courtyard lanterns & quiet heartfelt prayers",
+        "lines": [
+            {"start": 0.5, "end": 6.0, "text": "{\\c&H003CE0FF&}Sajde kiye hain laakhon{\\c&H00FFFFFF&}..."},
+            {"start": 6.0, "end": 12.0, "text": "Laakhon duayein {\\c&H00FFB040&}maangi{\\c&H00FFFFFF&}..."},
+            {"start": 12.0, "end": 17.5, "text": "Paya hai maine phir {\\c&H003CE0FF&}tujhe{\\c&H00FFFFFF&}..."},
+            {"start": 17.5, "end": 21.5, "text": "{\\c&H0055EEFF&}Chaahat ki har hadh se aage{\\c&H00FFFFFF&}..."}
+        ],
+        "caption": "Sajde kiye hain laakhon... laakhon duayein maangi. 🕯️🌙✨\n\nPhotorealistic 3D winter evening cinema. Tag someone worth every prayer. 🤍\n\nVisuals & 3D Direction: @vynox_00000\nSong: Sajde • Faheem Abdullah & Huzaif Nazar\n\n#sajde #faheemabdullah #3dcinema #aifilmmaking #indieindia #reelsindia #trendingreels #explorepage"
+    },
+    {
+        "id": "co2_prateek",
+        "title": "Co2",
+        "artist": "Prateek Kuhad",
+        "query": "Prateek Kuhad Co2 official audio",
+        "start_sec": 42.0,
+        "duration": 22.0,
+        "theme": "Photorealistic 3D late-night balcony lights & soft golden nostalgia",
+        "lines": [
+            {"start": 0.5, "end": 6.0, "text": "Maybe I was {\\c&H003CE0FF&}born to hold you{\\c&H00FFFFFF&}..."},
+            {"start": 6.0, "end": 12.0, "text": "In the quiet glow of {\\c&H00FFB040&}midnight rain{\\c&H00FFFFFF&}..."},
+            {"start": 12.0, "end": 17.5, "text": "Nothing else {\\c&H003CE0FF&}comes close to you{\\c&H00FFFFFF&}..."},
+            {"start": 17.5, "end": 21.5, "text": "{\\c&H0055EEFF&}You are all I breathe...{\\c&H00FFFFFF&}"}
+        ],
+        "caption": "Nothing else comes close to you... ✨🌧️💛\n\nPhotorealistic 3D acoustic cinema. Send this to your favorite person tonight. 🤍\n\nVisuals & 3D Direction: @vynox_00000\nSong: Co2 • Prateek Kuhad\n\n#prateekkuhad #co2 #3dcinema #indieacoustic #aifilmmaking #reelsindia #trendingreels #explorepage"
+    },
+    {
+        "id": "cold_mess_prateek",
+        "title": "cold/mess",
+        "artist": "Prateek Kuhad",
+        "query": "Prateek Kuhad cold mess official audio",
+        "start_sec": 48.0,
+        "duration": 22.0,
+        "theme": "Photorealistic 3D rainy window reflections & bittersweet warmth",
+        "lines": [
+            {"start": 0.5, "end": 6.0, "text": "When I feel {\\c&H003CE0FF&}cold{\\c&H00FFFFFF&}, I'll keep you close..."},
+            {"start": 6.0, "end": 12.0, "text": "Even through the {\\c&H00FFB040&}mess we made{\\c&H00FFFFFF&}..."},
+            {"start": 12.0, "end": 17.5, "text": "I wish I could {\\c&H003CE0FF&}leave you{\\c&H00FFFFFF&}..."},
+            {"start": 17.5, "end": 21.5, "text": "My love, {\\c&H0055EEFF&}when I feel cold...{\\c&H00FFFFFF&}"}
+        ],
+        "caption": "I wish I could leave you... my love, when I feel cold. 🌧️💔✨\n\nPhotorealistic 3D cinema edit. Tag someone who gets this song. 🤍\n\nVisuals & 3D Direction: @vynox_00000\nSong: cold/mess • Prateek Kuhad\n\n#coldmess #prateekkuhad #3dcinema #indieindia #reelsindia #trendingreels #explorepage"
+    },
+    {
+        "id": "jaan_e_jaan_aditya",
+        "title": "Jaan-E-Jaan",
+        "artist": "Aditya Rikhari & Farhan Khan",
+        "query": "Aditya Rikhari Jaan E Jaan official audio",
+        "start_sec": 30.0,
+        "duration": 22.0,
+        "theme": "Photorealistic 3D dusk terrace fairy lights & tender gaze",
+        "lines": [
+            {"start": 0.5, "end": 6.0, "text": "{\\c&H003CE0FF&}Jaan-e-jaan{\\c&H00FFFFFF&}, sun zara..."},
+            {"start": 6.0, "end": 12.0, "text": "Dil ki har {\\c&H00FFB040&}dastaan{\\c&H00FFFFFF&}..."},
+            {"start": 12.0, "end": 17.5, "text": "Tere hi {\\c&H003CE0FF&}naam likhi hai{\\c&H00FFFFFF&}..."},
+            {"start": 17.5, "end": 21.5, "text": "{\\c&H0055EEFF&}Meri har subah aur shaam{\\c&H00FFFFFF&}..."}
+        ],
+        "caption": "Jaan-e-jaan, sun zara... meri har subah aur shaam tere naam. 🌅💫✨\n\nPhotorealistic 3D cinema edit. Tag your forever person. 💛\n\nVisuals & 3D Direction: @vynox_00000\nSong: Jaan-E-Jaan • Aditya Rikhari & Farhan Khan\n\n#jaanejaan #adityarikhari #3dcinema #aifilmmaking #reelsindia #trendingreels #explorepage"
     }
 ]
 

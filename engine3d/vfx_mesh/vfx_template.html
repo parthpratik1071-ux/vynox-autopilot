@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { margin: 0; padding: 0; overflow: hidden; background: #000; width: 1080px; height: 1920px; }
+    #canvas-container { width: 1080px; height: 1920px; position: relative; }
+    #bg-img { position: absolute; top: 0; left: 0; width: 1080px; height: 1920px; object-fit: cover; z-index: 1; }
+    #three-canvas { position: absolute; top: 0; left: 0; width: 1080px; height: 1920px; z-index: 2; }
+  </style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+</head>
+<body>
+  <div id="canvas-container">
+    <img id="bg-img" src="__BG_URL__" alt="background">
+    <canvas id="three-canvas" width="1080" height="1920"></canvas>
+  </div>
+
+  <script>
+    window.RENDER_READY = false;
+    window.SET_TIME = null;
+
+    const width = 1080;
+    const height = 1920;
+    const canvas = document.getElementById('three-canvas');
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
+    camera.position.set(0, 1.8, 5.0);
+    camera.lookAt(0, 0.8, 0);
+
+    const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+    renderer.setSize(width, height);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    // Ambient light matching the room
+    const ambientLight = new THREE.AmbientLight(0xfff5e6, 1.2);
+    scene.add(ambientLight);
+
+    // Directional sunlight matching classroom window angle
+    const sunLight = new THREE.DirectionalLight(0xffecd0, 2.0);
+    sunLight.position.set(-4, 6, 2);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.bias = -0.001;
+    scene.add(sunLight);
+
+    // Invisible shadow catcher ground plane
+    const planeGeo = new THREE.PlaneGeometry(20, 20);
+    const shadowMat = new THREE.ShadowMaterial({ opacity: 0.45 });
+    const ground = new THREE.Mesh(planeGeo, shadowMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = 0;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    let mixer = null;
+    let modelRoot = null;
+
+    const loader = new THREE.GLTFLoader();
+    loader.load('__MODEL_URL__', function(gltf) {
+      modelRoot = gltf.scene;
+      modelRoot.scale.set(__SCALE__, __SCALE__, __SCALE__);
+      modelRoot.position.set(__POS_X__, __POS_Y__, __POS_Z__);
+      modelRoot.rotation.y = __ROT_Y__;
+
+      modelRoot.traverse(function(child) {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+        }
+      });
+
+      scene.add(modelRoot);
+
+      if (gltf.animations && gltf.animations.length > 0) {
+        mixer = new THREE.AnimationMixer(modelRoot);
+        // Play first walking/running animation
+        const action = mixer.clipAction(gltf.animations[__ANIM_INDEX__]);
+        action.play();
+      }
+
+      window.RENDER_READY = true;
+      renderer.render(scene, camera);
+    });
+
+    window.SET_TIME = function(timeSeconds, walkProgress) {
+      if (mixer) {
+        mixer.setTime(timeSeconds);
+      }
+      if (modelRoot) {
+        // Move forward across Z / X in 3D space
+        modelRoot.position.z = __POS_Z__ + (walkProgress * __WALK_DIST__);
+        // Subtle vertical breathing bob
+        modelRoot.position.y = __POS_Y__ + Math.sin(timeSeconds * 8) * 0.02;
+      }
+      // Camera subtle handheld drift
+      camera.position.x = Math.sin(timeSeconds * 1.5) * 0.08;
+      camera.position.y = 1.8 + Math.cos(timeSeconds * 1.2) * 0.05;
+      camera.lookAt(0, 0.8, 0);
+
+      renderer.render(scene, camera);
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <style>
+    html, body { margin: 0; padding: 0; overflow: hidden; background: transparent; width: 1080px; height: 1920px; }
+    canvas { display: block; width: 1080px; height: 1920px; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/three/build/three.module.js",
+        "three/addons/": "/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+
+    window.STAGE_STATE = { ready: false, error: null, animations: [] };
+
+    function createSoftParticleTexture() {
+      const c = document.createElement('canvas');
+      c.width = 64;
+      c.height = 64;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+      grad.addColorStop(0.0, 'rgba(255, 250, 235, 1.0)');
+      grad.addColorStop(0.35, 'rgba(255, 232, 185, 0.7)');
+      grad.addColorStop(1.0, 'rgba(255, 210, 140, 0.0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 64, 64);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    window.INIT_STAGE = async function(config) {
+      try {
+        const W = config.width || 1080;
+        const H = config.height || 1920;
+
+        const scene = new THREE.Scene();
+        if (config.fogColor) {
+          scene.fog = new THREE.FogExp2(config.fogColor, config.fogDensity || 0.03);
+        }
+
+        const fov = config.fov || 40;
+        const camera = new THREE.PerspectiveCamera(fov, W / H, 0.05, 100);
+        const baseCam = config.cameraStart || [0, 1.4, 5.4];
+        const lookTarget = new THREE.Vector3(...(config.lookAt || [0, 1.4, 0]));
+        camera.position.set(...baseCam);
+        camera.lookAt(lookTarget);
+
+        const renderer = new THREE.WebGLRenderer({
+          antialias: true,
+          alpha: !!config.transparentBg,
+          preserveDrawingBuffer: true
+        });
+        renderer.setSize(W, H, false);
+        renderer.setPixelRatio(1);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = config.exposure || 1.04;
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        document.body.appendChild(renderer.domElement);
+
+        // Lighting Rig
+        const hemi = new THREE.HemisphereLight(0xfff6ea, 0x263244, config.ambientIntensity || 1.2);
+        scene.add(hemi);
+
+        const sun = new THREE.DirectionalLight(config.sunColor || 0xffe8c2, config.sunIntensity || 2.1);
+        sun.position.set(...(config.sunPos || [-4.0, 6.5, 4.0]));
+        sun.castShadow = true;
+        sun.shadow.mapSize.set(2048, 2048);
+        sun.shadow.camera.near = 0.5;
+        sun.shadow.camera.far = 30;
+        const d = 6;
+        sun.shadow.camera.left = -d;
+        sun.shadow.camera.right = d;
+        sun.shadow.camera.top = d;
+        sun.shadow.camera.bottom = -d;
+        sun.shadow.bias = -0.0005;
+        scene.add(sun);
+
+        const rim = new THREE.DirectionalLight(0x99ccff, config.rimIntensity || 0.7);
+        rim.position.set(4.0, 3.5, -5.0);
+        scene.add(rim);
+
+        const texLoader = new THREE.TextureLoader();
+
+        // Engine B Integration: High-Resolution 3D Neural Depth-Displaced Mesh
+        if (config.bgUrl) {
+          const colorTex = await texLoader.loadAsync(config.bgUrl);
+          colorTex.colorSpace = THREE.SRGBColorSpace;
+          const bgDist = config.bgDistance || 4.8;
+          const totalDist = baseCam[2] + bgDist;
+          const visH = 2 * Math.tan(THREE.MathUtils.degToRad(fov / 2)) * totalDist;
+          const visW = visH * (W / H);
+          const overscan = config.overscan || 1.24;
+
+          if (config.depthUrl) {
+            const depthTex = await texLoader.loadAsync(config.depthUrl);
+            const segX = config.meshSegX || 260;
+            const segY = config.meshSegY || 460;
+            const geo = new THREE.PlaneGeometry(visW * overscan, visH * overscan, segX, segY);
+            const mat = new THREE.MeshStandardMaterial({
+              map: colorTex,
+              emissiveMap: colorTex,
+              emissive: new THREE.Color(0xffffff),
+              emissiveIntensity: config.bgEmissive ?? 0.68,
+              displacementMap: depthTex,
+              displacementScale: config.depthScale || 2.2,
+              displacementBias: config.depthBias || -0.9,
+              roughness: 0.92,
+              metalness: 0.02
+            });
+            const bgMesh = new THREE.Mesh(geo, mat);
+            bgMesh.position.set(0, lookTarget.y, -bgDist);
+            bgMesh.receiveShadow = true;
+            scene.add(bgMesh);
+          } else {
+            const geo = new THREE.PlaneGeometry(visW * overscan, visH * overscan);
+            const mat = new THREE.MeshBasicMaterial({ map: colorTex });
+            const bgMesh = new THREE.Mesh(geo, mat);
+            bgMesh.position.set(0, lookTarget.y, -bgDist);
+            scene.add(bgMesh);
+          }
+        }
+
+        // Load Rigged 3D Skeletal Model(s) if provided
+        const actors = [];
+        const modelConfigs = config.models || (config.modelUrl ? [{
+          url: config.modelUrl,
+          targetHeight: config.targetHeight || 1.4,
+          startPos: config.startPos || [0, 0, 0],
+          endPos: config.endPos || [0, 0, 0],
+          rotY: config.rotY ?? 0.3,
+          animIndex: config.animIndex ?? 0,
+          animName: config.animName || null,
+          animSpeed: config.animSpeed || 1.0
+        }] : []);
+
+        // Shadow Catcher Floor Plane (only active when 3D actor models exist)
+        if (modelConfigs.length > 0 && config.shadowFloor !== false) {
+          const floorGeo = new THREE.PlaneGeometry(30, 30);
+          const floorMat = new THREE.ShadowMaterial({ opacity: config.shadowOpacity || 0.45 });
+          const floor = new THREE.Mesh(floorGeo, floorMat);
+          floor.rotation.x = -Math.PI / 2;
+          floor.position.y = config.floorY || 0.0;
+          floor.receiveShadow = true;
+          scene.add(floor);
+        }
+
+        // Soft Circular Volumetric 3D Floating Dust Motes
+        let particles = null;
+        if (config.particles !== false) {
+          const pCount = config.particleCount || 140;
+          const pGeo = new THREE.BufferGeometry();
+          const positions = new Float32Array(pCount * 3);
+          for (let i = 0; i < pCount; i++) {
+            positions[i * 3] = (Math.random() - 0.5) * 6.0;
+            positions[i * 3 + 1] = (Math.random() - 0.2) * 5.0;
+            positions[i * 3 + 2] = (Math.random() - 0.5) * 5.0;
+          }
+          pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+          const pMat = new THREE.PointsMaterial({
+            map: createSoftParticleTexture(),
+            color: config.particleColor || 0xffe4aa,
+            size: config.particleSize || 0.075,
+            transparent: true,
+            opacity: config.particleOpacity ?? 0.72,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          });
+          particles = new THREE.Points(pGeo, pMat);
+          scene.add(particles);
+        }
+
+        if (modelConfigs.length > 0) {
+          const gltfLoader = new GLTFLoader();
+          const dracoLoader = new DRACOLoader();
+          dracoLoader.setDecoderPath('/three/examples/jsm/libs/draco/');
+          gltfLoader.setDRACOLoader(dracoLoader);
+
+          for (const mc of modelConfigs) {
+            const gltf = await gltfLoader.loadAsync(mc.url);
+            const root = gltf.scene;
+
+            const box = new THREE.Box3().setFromObject(root);
+            const size = new THREE.Vector3();
+            box.getSize(size);
+            const autoScale = (mc.targetHeight || 1.4) / Math.max(size.y, 0.001);
+            root.scale.setScalar(autoScale);
+
+            const box2 = new THREE.Box3().setFromObject(root);
+            const yOffset = -box2.min.y;
+
+            root.traverse((obj) => {
+              if (obj.isMesh) {
+                obj.castShadow = true;
+                obj.receiveShadow = true;
+              }
+            });
+
+            const startPos = mc.startPos || [0, 0, 0];
+            const endPos = mc.endPos || startPos;
+            root.position.set(startPos[0], startPos[1] + yOffset, startPos[2]);
+            root.rotation.y = mc.rotY ?? 0;
+            scene.add(root);
+
+            let mixer = null;
+            const animNames = (gltf.animations || []).map(a => a.name);
+            window.STAGE_STATE.animations.push(animNames);
+
+            if (gltf.animations && gltf.animations.length > 0) {
+              mixer = new THREE.AnimationMixer(root);
+              let clip = gltf.animations[mc.animIndex || 0];
+              if (mc.animName) {
+                const found = gltf.animations.find(a => a.name.toLowerCase().includes(mc.animName.toLowerCase()));
+                if (found) clip = found;
+              }
+              const action = mixer.clipAction(clip);
+              action.play();
+            }
+
+            actors.push({ root, mixer, startPos, endPos, yOffset, animSpeed: mc.animSpeed || 1.0 });
+          }
+        }
+
+        window.RENDER_FRAME = function(timeSec, progress) {
+          for (const a of actors) {
+            if (a.mixer) {
+              a.mixer.setTime(timeSec * a.animSpeed);
+            }
+            const px = THREE.MathUtils.lerp(a.startPos[0], a.endPos[0], progress);
+            const py = THREE.MathUtils.lerp(a.startPos[1], a.endPos[1], progress) + a.yOffset;
+            const pz = THREE.MathUtils.lerp(a.startPos[2], a.endPos[2], progress);
+            a.root.position.set(px, py, pz);
+          }
+
+          const camMode = config.cameraMode || 'orbit_dolly';
+          const strength = config.cameraStrength ?? 0.65;
+          if (camMode === 'orbit_dolly') {
+            camera.position.x = baseCam[0] + Math.sin(progress * Math.PI) * 0.28 * strength + Math.sin(timeSec * 1.4) * 0.025 * strength;
+            camera.position.y = baseCam[1] + Math.sin(progress * Math.PI * 0.5) * 0.10 * strength + Math.cos(timeSec * 1.1) * 0.02 * strength;
+            camera.position.z = baseCam[2] - progress * 0.70 * strength;
+          } else if (camMode === 'truck_right') {
+            camera.position.x = baseCam[0] + (progress - 0.5) * 0.55 * strength;
+            camera.position.y = baseCam[1] + Math.cos(timeSec * 1.3) * 0.02 * strength;
+            camera.position.z = baseCam[2] - Math.sin(progress * Math.PI) * 0.25 * strength;
+          } else if (camMode === 'dolly_push') {
+            camera.position.x = baseCam[0] + Math.sin(timeSec * 1.7) * 0.03 * strength;
+            camera.position.y = baseCam[1] + Math.cos(timeSec * 1.3) * 0.02 * strength;
+            camera.position.z = baseCam[2] - progress * 0.90 * strength;
+          } else {
+            camera.position.x = baseCam[0] + Math.sin(progress * Math.PI * 2.0) * 0.22 * strength;
+            camera.position.y = baseCam[1] + Math.cos(progress * Math.PI * 1.5) * 0.12 * strength;
+            camera.position.z = baseCam[2] - progress * 0.45 * strength;
+          }
+          camera.lookAt(lookTarget);
+
+          if (particles) {
+            particles.rotation.y = timeSec * 0.05;
+            particles.position.y = Math.sin(timeSec * 0.45) * 0.12;
+          }
+
+          renderer.render(scene, camera);
+        };
+
+        window.RENDER_FRAME(0, 0);
+        window.STAGE_STATE.ready = true;
+        return window.STAGE_STATE;
+      } catch (err) {
+        window.STAGE_STATE.error = err.message || String(err);
+        throw err;
+      }
+    };
+  </script>
+</body>
+</html>

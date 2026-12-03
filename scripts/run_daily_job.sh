@@ -14,7 +14,7 @@ echo "⏰ Running Daily Instagram Dispatcher at $(date)"
 echo "=========================================================="
 
 # Pull any remote updates first
-git pull --rebase origin main || true
+git pull --rebase --autostash origin main || true
 
 python3 scripts/daily_dispatcher.py
 
@@ -22,7 +22,7 @@ python3 scripts/daily_dispatcher.py
 git add projects/queue/ projects/archive/ projects/duplicate_registry.json projects/daily_dispatcher.log projects/auth_status.json || true
 if ! git diff --cached --quiet; then
   git commit -m "chore: auto-sync local on-time dispatch state [skip ci]" || true
-  git pull --rebase origin main || true
+  git pull --rebase --autostash origin main || true
   git push origin main || true
 fi
 
