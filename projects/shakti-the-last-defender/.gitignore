@@ -1,0 +1,6 @@
+audio/sajan_raw.*
+audio/c*.mp3
+audio/c*.wav
+audio/sajan_60s*.wav
+output/snapshots/
+output/verify_*.jpg

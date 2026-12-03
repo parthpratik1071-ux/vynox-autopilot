@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <style>
+    html, body { margin: 0; padding: 0; overflow: hidden; background: #02050d; width: 1080px; height: 1920px; }
+    canvas { display: block; width: 1080px; height: 1920px; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "/three/build/three.module.js",
+        "three/addons/": "/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    const W = 1080, H = 1920;
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x030714);
+    scene.fog = new THREE.FogExp2(0x050b1c, 0.015);
+
+    const camera = new THREE.PerspectiveCamera(48, W / H, 0.1, 260);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    renderer.setSize(W, H, false);
+    renderer.setPixelRatio(1);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.32;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    document.body.appendChild(renderer.domElement);
+
+    function createGlowTex(rgbaInner, rgbaOuter) {
+      const c = document.createElement('canvas');
+      c.width = 64; c.height = 64;
+      const ctx = c.getContext('2d');
+      const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+      g.addColorStop(0.0, rgbaInner);
+      g.addColorStop(0.4, rgbaOuter);
+      g.addColorStop(1.0, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 64, 64);
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+
+    // Lighting
+    const hemi = new THREE.HemisphereLight(0x6699ff, 0x0c1428, 1.15);
+    scene.add(hemi);
+
+    const keyLight = new THREE.DirectionalLight(0xd8ecff, 2.4);
+    keyLight.position.set(14, 28, 18);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0x33aaff, 1.4);
+    rimLight.position.set(-14, 10, -22);
+    scene.add(rimLight);
+
+    const lightningLight = new THREE.DirectionalLight(0x99ddff, 0);
+    lightningLight.position.set(-12, 32, 6);
+    scene.add(lightningLight);
+
+    const sunriseLight = new THREE.DirectionalLight(0xffb455, 0);
+    sunriseLight.position.set(0, 14, -40);
+    scene.add(sunriseLight);
+
+    // =========================================================
+    // 1. FUTURISTIC 2099 INDIAN MEGACITY (Wide Avenue, Zero Camera Clipping)
+    // =========================================================
+    const cityGroup = new THREE.Group();
+    scene.add(cityGroup);
+
+    const groundMat = new THREE.MeshStandardMaterial({ color: 0x0b101d, roughness: 0.25, metalness: 0.72 });
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(180, 200), groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    cityGroup.add(ground);
+
+    const roadMat = new THREE.MeshBasicMaterial({ color: 0x0088ff });
+    for (let z = -70; z <= 40; z += 8) {
+      const sL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.03, 5.5), roadMat);
+      sL.position.set(-4.2, 0.02, z);
+      const sR = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.03, 5.5), roadMat);
+      sR.position.set(4.2, 0.02, z);
+      cityGroup.add(sL, sR);
+    }
+
+    const windowEmissives = [];
+    const bldgMatDark = new THREE.MeshStandardMaterial({ color: 0x10192b, roughness: 0.35, metalness: 0.82 });
+    const bldgPositions = [
+      [-17, -6, 24], [17, -6, 26], [-18, -24, 34], [18, -22, 32],
+      [-16, 12, 20], [16, 12, 22], [-25, -16, 42], [25, -18, 40],
+      [-20, -44, 48], [20, -44, 46], [0, -64, 58], [-28, -38, 44], [28, -38, 44],
+      [-13, -72, 50], [13, -72, 50]
+    ];
+
+    bldgPositions.forEach(([bx, bz, bh], idx) => {
+      const bw = 7 + (idx % 3) * 1.5;
+      const bMesh = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bw), bldgMatDark);
+      bMesh.position.set(bx, bh / 2, bz);
+      bMesh.castShadow = true;
+      bMesh.receiveShadow = true;
+      cityGroup.add(bMesh);
+
+      const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.35, 6, 8), bldgMatDark);
+      spire.position.set(bx, bh + 3, bz);
+      cityGroup.add(spire);
+
+      const winColor = idx % 2 === 0 ? 0x00bbff : 0xffcc66;
+      const winMat = new THREE.MeshBasicMaterial({ color: winColor });
+      windowEmissives.push({ mat: winMat, baseColor: new THREE.Color(winColor) });
+      for (let wy = 2.5; wy < bh - 1; wy += 2.2) {
+        const wStrip = new THREE.Mesh(new THREE.BoxGeometry(bw + 0.1, 0.28, bw + 0.1), winMat);
+        wStrip.position.set(bx, wy, bz);
+        cityGroup.add(wStrip);
+      }
+    });
+
+    const flyers = [];
+    const flyerGlowBlue = new THREE.MeshBasicMaterial({ color: 0x00ffff });
+    const flyerGlowRed = new THREE.MeshBasicMaterial({ color: 0xff3366 });
+    for (let i = 0; i < 18; i++) {
+      const grp = new THREE.Group();
+      const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.9, 4, 8), bldgMatDark);
+      body.rotation.x = Math.PI / 2;
+      const glow = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.08, 0.35), i % 2 === 0 ? flyerGlowBlue : flyerGlowRed);
+      grp.add(body, glow);
+      grp.position.set((Math.random() - 0.5) * 26, 7 + Math.random() * 16, -45 + Math.random() * 55);
+      grp.userData = { baseZ: grp.position.z, speed: 6 + Math.random() * 6, dir: i % 2 === 0 ? 1 : -1 };
+      cityGroup.add(grp);
+      flyers.push(grp);
+    }
+
+    // =========================================================
+    // 2. UNDERGROUND CRYSTAL LABORATORY (Clips 2 & 3)
+    // =========================================================
+    const labGroup = new THREE.Group();
+    labGroup.visible = false;
+    scene.add(labGroup);
+
+    const labFloor = new THREE.Mesh(new THREE.CylinderGeometry(20, 20, 0.5, 48), new THREE.MeshStandardMaterial({ color: 0x0c1526, roughness: 0.25, metalness: 0.85 }));
+    labFloor.position.y = -0.25;
+    labFloor.receiveShadow = true;
+    labGroup.add(labFloor);
+
+    // Glowing floor rings
+    for (const r of [2.4, 4.8, 7.5]) {
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.04, 12, 64), new THREE.MeshBasicMaterial({ color: 0x0088ff, transparent: true, opacity: 0.55 }));
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = 0.02;
+      labGroup.add(ring);
+    }
+
+    const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.4, 0.85, 12), new THREE.MeshStandardMaterial({ color: 0x1c283e, metalness: 0.9, roughness: 0.2 }));
+    pedestal.position.set(0, 0.42, -2.5);
+    labGroup.add(pedestal);
+
+    const crystalMat = new THREE.MeshStandardMaterial({
+      color: 0x33ddff,
+      emissive: 0x0099ff,
+      emissiveIntensity: 3.0,
+      roughness: 0.08,
+      metalness: 0.15,
+      transparent: true,
+      opacity: 0.92
+    });
+    const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.62, 0), crystalMat);
+    crystal.position.set(0, 1.85, -2.5);
+    labGroup.add(crystal);
+
+    const crystalAura = new THREE.Mesh(
+      new THREE.SphereGeometry(0.95, 24, 24),
+      new THREE.MeshBasicMaterial({ color: 0x00bbff, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending })
+    );
+    crystal.add(crystalAura);
+
+    const crystalLight = new THREE.PointLight(0x00c8ff, 7.0, 20);
+    crystalLight.position.set(0, 2.0, -2.5);
+    labGroup.add(crystalLight);
+
+    for (let a = 0; a < 8; a++) {
+      const ang = (a / 8) * Math.PI * 2;
+      const pil = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 14, 8), bldgMatDark);
+      pil.position.set(Math.cos(ang) * 9.5, 7, Math.sin(ang) * 9.5);
+      const neonStrip = new THREE.Mesh(new THREE.BoxGeometry(0.12, 10, 0.12), new THREE.MeshBasicMaterial({ color: 0x0088ff }));
+      neonStrip.position.set(Math.cos(ang) * 9.0, 5, Math.sin(ang) * 9.0);
+      labGroup.add(pil, neonStrip);
+    }
+
+    // =========================================================
+    // 3. TITAN – SCULPTED BLACK METALLIC MECH VILLAIN
+    // =========================================================
+    const titanGroup = new THREE.Group();
+    scene.add(titanGroup);
+
+    const titanArmorMat = new THREE.MeshStandardMaterial({ color: 0x171b24, roughness: 0.25, metalness: 0.94 });
+    const titanTrimMat = new THREE.MeshStandardMaterial({ color: 0x2e3545, roughness: 0.3, metalness: 0.9 });
+    const titanEyeMat = new THREE.MeshBasicMaterial({ color: 0xff1a2b });
+
+    // Sculpted Heavy Legs + Knee Armor
+    for (const sx of [-1.35, 1.35]) {
+      const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.85, 2.4, 10), titanArmorMat);
+      shin.position.set(sx, 1.2, 0);
+      const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.65, 2.4, 10), titanTrimMat);
+      thigh.position.set(sx, 3.4, 0);
+      const knee = new THREE.Mesh(new THREE.SphereGeometry(0.68, 12, 12), titanArmorMat);
+      knee.position.set(sx, 2.35, 0.25);
+      titanGroup.add(shin, thigh, knee);
+    }
+
+    // Tapered Armored Torso + Ribbed Abdomen + Glowing Red Reactor Core
+    const waist = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.3, 1.5, 10), titanTrimMat);
+    waist.position.set(0, 4.9, 0);
+    const chest = new THREE.Mesh(new THREE.CylinderGeometry(2.5, 1.7, 3.2, 8), titanArmorMat);
+    chest.position.set(0, 7.0, 0);
+    const chestCore = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.16, 12, 24), titanEyeMat);
+    chestCore.position.set(0, 7.1, 1.78);
+    const chestGlowOrb = new THREE.Mesh(new THREE.SphereGeometry(0.42, 16, 16), titanEyeMat);
+    chestGlowOrb.position.set(0, 7.1, 1.78);
+    titanGroup.add(waist, chest, chestCore, chestGlowOrb);
+
+    // Angled Shoulder Pauldrons
+    for (const sx of [-3.1, 3.1]) {
+      const pauldron = new THREE.Mesh(new THREE.SphereGeometry(1.3, 12, 10), titanArmorMat);
+      pauldron.scale.set(1.1, 0.85, 1.2);
+      pauldron.position.set(sx, 8.2, 0);
+      const vent = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.18, 0.3), titanEyeMat);
+      vent.position.set(sx, 8.6, 1.05);
+      titanGroup.add(pauldron, vent);
+    }
+
+    // Mech Helmet + Visor Slit Eyes
+    const titanHead = new THREE.Group();
+    titanHead.position.set(0, 9.5, 0);
+    const helm = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.15, 1.7, 8), titanArmorMat);
+    const visor = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.28, 0.35), titanArmorMat);
+    visor.position.set(0, 0.15, 0.92);
+    const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.14, 0.12), titanEyeMat);
+    eyeL.position.set(-0.36, 0.15, 1.08);
+    const eyeR = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.14, 0.12), titanEyeMat);
+    eyeR.position.set(0.36, 0.15, 1.08);
+    const titanEyeLight = new THREE.PointLight(0xff1122, 6.0, 18);
+    titanEyeLight.position.set(0, 0.2, 1.6);
+    titanHead.add(helm, visor, eyeL, eyeR, titanEyeLight);
+    titanGroup.add(titanHead);
+
+    // Left Fist + Right Energy Cannon Arm
+    const armL = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.68, 3.8, 10), titanTrimMat);
+    armL.position.set(-3.3, 6.0, 0.3);
+    const armRCannon = new THREE.Group();
+    armRCannon.position.set(3.3, 7.6, 0);
+    const cannonBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.82, 4.2, 14), titanArmorMat);
+    cannonBarrel.rotation.x = Math.PI / 2;
+    cannonBarrel.position.set(0, -1.0, 1.7);
+    const cannonCore = new THREE.Mesh(new THREE.SphereGeometry(0.55, 16, 16), titanEyeMat);
+    cannonCore.position.set(0, -1.0, 3.8);
+    armRCannon.add(cannonBarrel, cannonCore);
+    titanGroup.add(armL, armRCannon);
+
+    // =========================================================
+    // 4. AARAV ("SHAKTI") – REALISTIC TACTICAL HERO (Soldier.glb)
+    // =========================================================
+    const loader = new GLTFLoader();
+    const gltf = await loader.loadAsync('/models/Soldier.glb');
+    const aaravRoot = gltf.scene;
+    aaravRoot.scale.set(1.25, 1.25, 1.25);
+    scene.add(aaravRoot);
+
+    const heroMats = [];
+    aaravRoot.traverse((o) => {
+      if (o.isMesh) {
+        o.castShadow = true;
+        o.receiveShadow = true;
+        // Preserve detailed soldier mesh texture while shifting suit to heroic navy-blue + silver armor sheen!
+        if (o.material) {
+          o.material = o.material.clone();
+          o.material.color.setRGB(0.28, 0.45, 0.95);
+          o.material.metalness = 0.65;
+          o.material.roughness = 0.35;
+          o.material.emissive = new THREE.Color(0x003388);
+          o.material.emissiveIntensity = 0.25;
+          heroMats.push(o.material);
+        }
+      }
+    });
+
+    // Note: Soldier.glb front faces -Z in local coordinates! Place chest core at -Z chest!
+    const chestEmblem = new THREE.Mesh(
+      new THREE.TorusGeometry(0.065, 0.018, 10, 24),
+      new THREE.MeshBasicMaterial({ color: 0x00eeff })
+    );
+    chestEmblem.position.set(0, 1.35, -0.15);
+    aaravRoot.add(chestEmblem);
+
+    const chestGem = new THREE.Mesh(
+      new THREE.SphereGeometry(0.042, 16, 16),
+      new THREE.MeshBasicMaterial({ color: 0x99ffff })
+    );
+    chestGem.position.set(0, 1.35, -0.15);
+    aaravRoot.add(chestGem);
+
+    const heroBlueLight = new THREE.PointLight(0x00d8ff, 0, 14);
+    heroBlueLight.position.set(0, 1.45, -0.5);
+    aaravRoot.add(heroBlueLight);
+
+    // Handheld Electric-Blue Energy Sphere
+    const energySphere = new THREE.Group();
+    energySphere.position.set(-0.38, 1.38, -0.48);
+    energySphere.add(
+      new THREE.Mesh(new THREE.SphereGeometry(0.16, 20, 20), new THREE.MeshBasicMaterial({ color: 0xe0ffff })),
+      new THREE.Mesh(new THREE.SphereGeometry(0.29, 20, 20), new THREE.MeshBasicMaterial({ color: 0x00bbff, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending }))
+    );
+    energySphere.visible = false;
+    aaravRoot.add(energySphere);
+
+    const mixer = new THREE.AnimationMixer(aaravRoot);
+    const clipsMap = {};
+    gltf.animations.forEach((a) => { clipsMap[a.name.toLowerCase()] = mixer.clipAction(a); });
+    let activeClip = null;
+    function playAnim(name, timeSec) {
+      const target = clipsMap[name.toLowerCase()] || Object.values(clipsMap)[0];
+      if (activeClip !== target) {
+        Object.values(clipsMap).forEach(c => c.stop());
+        target.play();
+        activeClip = target;
+      }
+      mixer.setTime(timeSec);
+    }
+
+    // =========================================================
+    // 5. LAYERED ENERGY BEAMS & SOFT PARTICLES
+    // =========================================================
+    function makeLayeredBeam(coreHex, haloHex) {
+      const grp = new THREE.Group();
+      const core = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 1, 16), new THREE.MeshBasicMaterial({ color: coreHex }));
+      const halo = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.65, 1, 16), new THREE.MeshBasicMaterial({ color: haloHex, transparent: true, opacity: 0.38, blending: THREE.AdditiveBlending }));
+      core.rotation.x = Math.PI / 2;
+      halo.rotation.x = Math.PI / 2;
+      grp.add(halo, core);
+      grp.visible = false;
+      scene.add(grp);
+      return grp;
+    }
+
+    const blueBeam = makeLayeredBeam(0xe6ffff, 0x00aaff);
+    const redBeam = makeLayeredBeam(0xffcccc, 0xff1122);
+
+    const clashGroup = new THREE.Group();
+    clashGroup.add(
+      new THREE.Mesh(new THREE.SphereGeometry(0.55, 24, 24), new THREE.MeshBasicMaterial({ color: 0xffffff })),
+      new THREE.Mesh(new THREE.SphereGeometry(1.15, 24, 24), new THREE.MeshBasicMaterial({ color: 0x44ccff, transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending })),
+      new THREE.Mesh(new THREE.SphereGeometry(1.75, 24, 24), new THREE.MeshBasicMaterial({ color: 0xff3355, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending }))
+    );
+    clashGroup.visible = false;
+    scene.add(clashGroup);
+
+    const pCount = 200;
+    const pGeo = new THREE.BufferGeometry();
+    const pPos = new Float32Array(pCount * 3);
+    for (let i = 0; i < pCount; i++) {
+      pPos[i*3] = (Math.random() - 0.5) * 26;
+      pPos[i*3+1] = Math.random() * 18;
+      pPos[i*3+2] = (Math.random() - 0.5) * 42 - 8;
+    }
+    pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+    const particlesMat = new THREE.PointsMaterial({
+      map: createGlowTex('rgba(200,245,255,1)', 'rgba(0,170,255,0.6)'),
+      size: 0.35,
+      transparent: true,
+      opacity: 0.85,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false
+    });
+    const particles = new THREE.Points(pGeo, particlesMat);
+    scene.add(particles);
+
+    // =========================================================
+    // 6. TIMELINE RENDERER (0s - 60s)
+    // =========================================================
+    window.STAGE_READY = true;
+    window.ANIMATIONS = Object.keys(clipsMap);
+
+    window.RENDER_AT_TIME = function(t) {
+      cityGroup.visible = true;
+      labGroup.visible = false;
+      aaravRoot.visible = true;
+      titanGroup.visible = true;
+      blueBeam.visible = false;
+      redBeam.visible = false;
+      clashGroup.visible = false;
+      energySphere.visible = false;
+      lightningLight.intensity = 0;
+      sunriseLight.intensity = 0;
+      scene.background.setHex(0x030714);
+      scene.fog.color.setHex(0x050b1c);
+      particles.rotation.y = t * 0.14;
+
+      flyers.forEach((f) => {
+        const u = f.userData;
+        f.position.z = ((u.baseZ + t * u.speed * u.dir + 45) % 85) - 45;
+      });
+
+      // CLIP 1 (0 - 10s): Attack on City 2099
+      if (t < 10.0) {
+        aaravRoot.visible = false;
+        titanGroup.position.set(0, 0, -24);
+        titanGroup.rotation.set(0, 0, 0);
+        titanEyeMat.color.setHex(0xff1a2b);
+        titanEyeLight.intensity = 7.0;
+
+        if (t < 3.0) {
+          const p = t / 3.0;
+          windowEmissives.forEach(w => w.mat.color.copy(w.baseColor));
+          camera.position.set(Math.sin(p) * 3.0, 17 - p * 4, 24 - p * 20);
+          camera.lookAt(0, 8, -24);
+        } else if (t < 6.0) {
+          const p = (t - 3.0) / 3.0;
+          const dim = Math.max(0.08, 1.0 - p * 1.1);
+          windowEmissives.forEach(w => w.mat.color.copy(w.baseColor).multiplyScalar(dim));
+          lightningLight.intensity = (Math.sin(t * 28) > 0.65) ? 9.0 : 0.2;
+          camera.position.set(-2.5 + p * 2.5, 11 - p * 5, 6 - p * 4);
+          camera.lookAt(0, 8, -24);
+        } else {
+          const p = (t - 6.0) / 4.0;
+          windowEmissives.forEach(w => w.mat.color.copy(w.baseColor).multiplyScalar(0.1));
+          titanGroup.position.set(0, 0, -22 + p * 3.5);
+          titanHead.rotation.y = Math.sin(p * 2.2) * 0.25;
+          camera.position.set(Math.sin(p * 1.4) * 1.4, 2.2 + p * 3.8, -5.5 - p * 1.5);
+          camera.lookAt(0, 8.2, titanGroup.position.z);
+        }
+      }
+      // CLIP 2 (10 - 20s): Aarav Discovers Crystal (Real Walk)
+      else if (t < 20.0) {
+        const lt = t - 10.0;
+        cityGroup.visible = false;
+        titanGroup.visible = false;
+        labGroup.visible = true;
+        scene.background.setHex(0x020612);
+
+        crystal.rotation.y = lt * 1.6;
+        crystal.position.y = 1.85 + Math.sin(lt * 3) * 0.14;
+        crystalLight.intensity = 5.0 + Math.sin(lt * 5) * 2.0;
+
+        // Soldier.glb front faces -Z natively, so rotY = 0 faces crystal at z=-2.5!
+        const walkProg = Math.min(1.0, lt / 5.5);
+        aaravRoot.position.set(0, 0, 4.2 - walkProg * 4.2);
+        aaravRoot.rotation.set(0, 0, 0);
+        if (lt < 5.5) playAnim('walk', lt);
+        else playAnim('idle', lt);
+
+        if (lt < 6.0) {
+          heroBlueLight.intensity = 1.2;
+          chestEmblem.scale.setScalar(0.7);
+          camera.position.set(2.3 - walkProg * 1.0, 1.75, aaravRoot.position.z + 2.7);
+          camera.lookAt(0, 1.5, -2.2);
+        } else {
+          const pulse = (lt - 6.0) / 4.0;
+          heroBlueLight.intensity = 2.0 + pulse * 6.5;
+          chestEmblem.scale.setScalar(0.8 + pulse * 0.5);
+          camera.position.set(1.6 * Math.cos(pulse * 1.2), 1.65, -0.2 + 2.0 * (1 - pulse));
+          camera.lookAt(0, 1.6, -1.0);
+        }
+      }
+      // CLIP 3 (20 - 30s): Superhero Transformation
+      else if (t < 30.0) {
+        const lt = t - 20.0;
+        cityGroup.visible = false;
+        titanGroup.visible = false;
+        labGroup.visible = true;
+        crystal.rotation.y = lt * 2.5;
+
+        aaravRoot.position.set(0, 0, 0);
+        // Face camera (+Z) -> rotY = Math.PI
+        aaravRoot.rotation.set(0, Math.PI, 0);
+        playAnim('idle', lt);
+
+        const p = lt / 10.0;
+        heroMats.forEach(m => { m.emissiveIntensity = 0.25 + p * 0.65; });
+        heroBlueLight.intensity = 4.0 + p * 7.0;
+        chestEmblem.scale.setScalar(1.1 + Math.sin(lt * 10) * 0.2);
+
+        if (lt >= 6.0) {
+          energySphere.visible = true;
+          const sp = (lt - 6.0) / 4.0;
+          energySphere.scale.setScalar(0.35 + sp * 0.85);
+        }
+
+        const angle = (p - 0.15) * Math.PI * 0.75;
+        const radius = 3.6 - Math.sin(p * Math.PI) * 0.7;
+        camera.position.set(Math.sin(angle) * radius, 1.15 + p * 0.55, Math.cos(angle) * radius);
+        camera.lookAt(0, 1.45, 0);
+      }
+      // CLIP 4 (30 - 40s): Aarav vs TITAN First Encounter
+      else if (t < 40.0) {
+        const lt = t - 30.0;
+        windowEmissives.forEach(w => w.mat.color.copy(w.baseColor).multiplyScalar(0.18));
+        titanEyeMat.color.setHex(0xff1a2b);
+        titanEyeLight.intensity = 8.0;
+
+        // Aarav walks toward TITAN (-Z), rotY = 0!
+        const walkP = Math.min(1.0, lt / 3.0);
+        aaravRoot.position.set(0, 0, 8.0 - walkP * 3.5);
+        aaravRoot.rotation.set(0, 0, 0);
+        if (lt < 3.0) playAnim('walk', lt);
+        else playAnim('idle', lt);
+
+        energySphere.visible = true;
+        energySphere.scale.setScalar(1.0 + Math.sin(lt * 12) * 0.15);
+        heroBlueLight.intensity = 6.5;
+
+        titanGroup.position.set(0, 0, -16);
+        titanGroup.rotation.set(0, 0, 0);
+        titanHead.rotation.y = lt < 4.0 ? (1 - lt / 4.0) * 0.55 : 0;
+
+        if (lt < 3.0) {
+          camera.position.set(2.1, 1.55, aaravRoot.position.z + 3.2);
+          camera.lookAt(0, 3.2, -10);
+        } else if (lt < 6.0) {
+          camera.position.set(-4.5, 2.0, -5.5);
+          camera.lookAt(0, 8.2, -16);
+        } else {
+          // Clean unobstructed diagonal three-quarter avenue standoff!
+          camera.position.set(4.8, 2.8, 11.5);
+          camera.lookAt(0, 4.0, -10.0);
+        }
+      }
+      // CLIP 5 (40 - 50s): Ultimate Battle — Blue Power vs Red Power
+      else if (t < 50.0) {
+        const lt = t - 40.0;
+        windowEmissives.forEach(w => w.mat.color.copy(w.baseColor).multiplyScalar(0.18));
+        aaravRoot.position.set(0, 0, 5.0);
+        aaravRoot.rotation.set(0, 0, 0); // Facing TITAN (-Z)
+        playAnim('run', lt * 0.65);
+        heroBlueLight.intensity = 9.0;
+
+        titanGroup.position.set(0, 0, -16);
+        titanGroup.rotation.set(0, 0, 0);
+        titanEyeLight.intensity = 9.5;
+
+        if (lt >= 1.0) {
+          blueBeam.visible = true;
+          const bLen = lt < 2.2 ? (lt - 1.0) * 8.5 : 10.2;
+          blueBeam.scale.set(1, 1, bLen);
+          blueBeam.position.set(0, 1.6, 5.0 - bLen / 2);
+        }
+        if (lt >= 1.8) {
+          redBeam.visible = true;
+          const rLen = 11.2;
+          redBeam.scale.set(1, 1, rLen);
+          redBeam.position.set(1.6, 4.4, -8.5);
+          redBeam.lookAt(0, 2.0, -4.5);
+
+          clashGroup.visible = true;
+          const pushShift = lt > 6.5 ? (lt - 6.5) * 1.6 : 0;
+          clashGroup.position.set(0, 2.1, -4.5 - pushShift);
+          clashGroup.scale.setScalar(1.0 + Math.sin(lt * 24) * 0.28);
+        }
+
+        const shake = Math.sin(lt * 42) * 0.12;
+        camera.position.set(5.2 - (lt / 10) * 0.8 + shake, 3.2 + shake * 0.4, 13.5 - (lt / 10) * 1.5);
+        camera.lookAt(0, 3.2, -5.5);
+      }
+      // CLIP 6 (50 - 60s): Victory, Restored Sunrise City & Last Defender
+      else {
+        const lt = t - 50.0;
+        aaravRoot.position.set(0, 0, 5.0);
+        titanGroup.position.set(0, 0, -16);
+
+        if (lt < 3.5) {
+          aaravRoot.rotation.set(0, 0, 0);
+          playAnim('idle', lt);
+          heroBlueLight.intensity = 10.0;
+          blueBeam.visible = lt < 2.2;
+          blueBeam.scale.set(1.8, 1.8, 22);
+          blueBeam.position.set(0, 2.4, -5.0);
+
+          const fadeRed = Math.max(0, 1.0 - (lt - 1.8) * 1.2);
+          titanEyeLight.intensity = 6.0 * fadeRed;
+          titanEyeMat.color.setRGB(fadeRed, 0.05 * fadeRed, 0.05 * fadeRed);
+          titanGroup.rotation.x = lt > 2.0 ? Math.min(0.42, (lt - 2.0) * 0.35) : 0;
+
+          camera.position.set(7.5, 3.0, 1.0);
+          camera.lookAt(0, 4.5, -10);
+        } else {
+          const p = (lt - 3.5) / 6.5;
+          titanEyeLight.intensity = 0;
+          titanEyeMat.color.setHex(0x111111);
+          titanGroup.rotation.x = 0.42;
+
+          scene.background.setRGB(0.05 + p * 0.22, 0.08 + p * 0.19, 0.15 + p * 0.24);
+          scene.fog.color.setRGB(0.06 + p * 0.20, 0.09 + p * 0.17, 0.17 + p * 0.18);
+          sunriseLight.intensity = p * 3.5;
+          windowEmissives.forEach(w => w.mat.color.copy(w.baseColor).multiplyScalar(Math.min(1.2, 0.25 + p * 1.2)));
+
+          // Hero turns to face camera (+Z -> rotY = Math.PI) in triumphant stance!
+          aaravRoot.rotation.set(0, Math.min(Math.PI, p * Math.PI * 2.2), 0);
+          playAnim('idle', lt);
+          heroBlueLight.intensity = 5.0;
+
+          camera.position.set(Math.sin(p) * 1.4, 1.55 + p * 2.2, 8.2 + p * 5.0);
+          camera.lookAt(0, 1.9 + p * 0.8, 0);
+        }
+      }
+
+      renderer.render(scene, camera);
+    };
+  </script>
+</body>
+</html>
