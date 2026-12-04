@@ -10,8 +10,12 @@ autopilot-work/
 # Render cache & temp media
 projects/reference_reels_analysis/
 projects/**/cache/
+projects/**/cache_master/
+projects/**/frames/
+projects/**/verify/
 projects/**/tmp_*/
 projects/**/audio_*/
+projects/shakti-3d-cgi/render_full.log
 *.wav
 *.pcm
 *.log
