@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent
 FRAMES_DIR = ROOT / "frames"
 OUT_DIR = ROOT / "output"
 VERIFY_DIR = ROOT / "verify"
-AUDIO_WAV = ROOT.parent / "shakti-part-1" / "audio" / "sajan_part1.wav"
+AUDIO_SRC_REEL = ROOT.parent / "batman-realistic-edit" / "output" / "The_Batman_Realistic_Sajan_Sajan_Reel.mp4"
 FINAL_MP4 = OUT_DIR / "film_shakti_cgi_part1.mp4"
 COVER_JPG = OUT_DIR / "cover.jpg"
 
@@ -90,11 +90,25 @@ def main():
         f"fade=t=out:st={total - 0.5:.2f}:d=0.5[vout]"
     )
 
+    # Extract pure Batman Sajan Sajan audio (5.85s..25.10s) so beat drop (15.6s) lands right on Scene 3 awakening (9.75s)
+    batman_wav = tmp / "batman_sajan_only.wav"
+    subprocess.run(
+        [
+            "ffmpeg", "-y",
+            "-ss", "5.85", "-t", f"{total:.2f}",
+            "-i", str(AUDIO_SRC_REEL),
+            "-vn", "-ar", "48000", "-ac", "2",
+            "-af", f"afade=t=in:st=0:d=0.6,afade=t=out:st={total - 0.8:.2f}:d=0.8",
+            str(batman_wav),
+        ],
+        check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+
     cmd = ["ffmpeg", "-y"]
     for c in clips:
         cmd += ["-i", str(c)]
     cmd += [
-        "-i", str(AUDIO_WAV),
+        "-i", str(batman_wav),
         "-filter_complex", fc,
         "-map", "[vout]", "-map", "4:a",
         "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-profile:v", "high",
