@@ -2,7 +2,7 @@
   "status": "HEALTHY",
   "code": "SESSION_VALID",
   "detail": "Authenticated successfully",
-  "timestamp": "2026-12-03T22:02:00.784362",
+  "timestamp": "2026-12-04T14:33:32.802424",
   "remediation": [
     "Option A: Run `python3 scripts/vynox_update_bio_and_dispatch.py --bio-only` on trusted local machine.",
     "Option B: Export fresh session with `python3 scripts/insta_local_post.py --export-session` and update GitHub Secret INSTA_SESSION_JSON.",
