@@ -1,0 +1,193 @@
+{
+  "project": "01-downers-at-dusk",
+  "song_title": "Downers at Dusk",
+  "artist": "Talha Anjum (Prod. Umair)",
+  "youtube_id": "ysSq218zW4E",
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "duration": 30.8,
+  "palette": {
+    "obsidian": [4, 1, 2],
+    "crimson_deep": [140, 12, 18],
+    "crimson_bright": [235, 34, 42],
+    "warm_core": [255, 224, 196],
+    "ivory_text": [244, 236, 228],
+    "muted_text": [182, 165, 160]
+  },
+  "typography": {
+    "serif_italic": "fonts/PlayfairDisplay-Italic.ttf",
+    "impact_caps": "fonts/BebasNeue-Regular.ttf",
+    "heavy_caps": "fonts/Anton-Regular.ttf"
+  },
+  "motion_physics": {
+    "arrive_ease": [0.16, 1.0, 0.3, 1.0],
+    "leave_ease": [0.7, 0.0, 0.84, 0.0],
+    "anticipation_sec": 0.09,
+    "anticipation_scale": 0.94,
+    "pendulum_period_sec": 3.6,
+    "pendulum_lag_phase": 0.42
+  },
+  "sfx_cues": [
+    {"t": 0.15, "type": "bulb_click", "gain_db": -16},
+    {"t": 9.80, "type": "sub_swell", "dur": 1.0, "gain_db": -15},
+    {"t": 10.80, "type": "kick_impact", "gain_db": -14},
+    {"t": 14.80, "type": "tick_snap", "gain_db": -18},
+    {"t": 18.80, "type": "kick_impact", "gain_db": -16},
+    {"t": 22.80, "type": "tick_snap", "gain_db": -17},
+    {"t": 26.80, "type": "kick_impact", "gain_db": -15}
+  ],
+  "scenes": [
+    {"id": "intro_lamp", "start": 0.0, "end": 10.8, "symbol": "slumped_chair_lamp", "light_gain": 0.72},
+    {"id": "behisaab_zaabte", "start": 10.8, "end": 14.8, "symbol": "rim_silhouette_rings", "light_gain": 1.08},
+    {"id": "manzilein_raaste", "start": 14.8, "end": 18.8, "symbol": "diverging_roads", "light_gain": 1.02},
+    {"id": "kismat_haath", "start": 18.8, "end": 22.8, "symbol": "fate_palm_embers", "light_gain": 1.05},
+    {"id": "azaad_khaak", "start": 22.8, "end": 26.8, "symbol": "roman_clock_crack", "light_gain": 1.05},
+    {"id": "shehar_faasle", "start": 26.8, "end": 30.8, "symbol": "distant_skyline_lamp", "light_gain": 0.96}
+  ],
+  "lyric_beats": [
+    {
+      "id": "d1",
+      "start": 0.2,
+      "end": 2.4,
+      "layout": "top_whisper",
+      "setup": "there's nothing we can do",
+      "impact": "ABOUT IT",
+      "impact_t": 1.3,
+      "style": "ivory_glow"
+    },
+    {
+      "id": "d2",
+      "start": 2.5,
+      "end": 3.8,
+      "layout": "top_whisper",
+      "setup": "you don't",
+      "impact": "UNDERSTAND",
+      "impact_t": 2.9,
+      "style": "crimson_glow"
+    },
+    {
+      "id": "d3",
+      "start": 3.9,
+      "end": 5.7,
+      "layout": "top_whisper",
+      "setup": "I do...",
+      "impact": "UNDERSTAND",
+      "impact_t": 4.6,
+      "style": "ivory_glow"
+    },
+    {
+      "id": "d4",
+      "start": 5.9,
+      "end": 10.6,
+      "layout": "center_bridge",
+      "setup": "when someone doesn't feel the",
+      "impact": "SAME WAY",
+      "impact_t": 8.4,
+      "style": "crimson_echo"
+    },
+    {
+      "id": "b1",
+      "start": 10.8,
+      "end": 12.8,
+      "layout": "upper_spotlight",
+      "setup": "Gham",
+      "impact": "BEHISAAB",
+      "sub_tail": "the...",
+      "impact_t": 11.2,
+      "style": "crimson_mirror"
+    },
+    {
+      "id": "b2",
+      "start": 12.8,
+      "end": 14.8,
+      "layout": "upper_spotlight",
+      "setup": "alag hi wafa ke",
+      "impact": "ZAABTE",
+      "impact_t": 13.5,
+      "style": "crimson_mirror"
+    },
+    {
+      "id": "b3",
+      "start": 14.8,
+      "end": 16.8,
+      "layout": "upper_spotlight",
+      "setup": "alag hi hain agar",
+      "impact": "MANZILEIN",
+      "impact_t": 15.6,
+      "style": "ivory_echo"
+    },
+    {
+      "id": "b4",
+      "start": 16.8,
+      "end": 18.8,
+      "layout": "upper_spotlight",
+      "setup": "kyun na alag rakhein hum",
+      "impact": "RAASTE",
+      "impact_t": 17.8,
+      "style": "crimson_echo"
+    },
+    {
+      "id": "b5",
+      "start": 18.8,
+      "end": 20.8,
+      "layout": "upper_spotlight",
+      "setup": "Kyun na",
+      "impact": "AAJ SE",
+      "impact_t": 19.4,
+      "style": "ivory_echo"
+    },
+    {
+      "id": "b6",
+      "start": 20.8,
+      "end": 22.8,
+      "layout": "upper_spotlight",
+      "setup": "mita dein yeh kismat hum",
+      "impact": "HAATH SE",
+      "impact_t": 21.8,
+      "style": "crimson_mirror"
+    },
+    {
+      "id": "b7",
+      "start": 22.8,
+      "end": 24.8,
+      "layout": "bottom_clock",
+      "setup": "aur zehen",
+      "impact": "AZAAD",
+      "sub_tail": "ho yaad se",
+      "impact_t": 23.4,
+      "style": "ivory_echo"
+    },
+    {
+      "id": "b8",
+      "start": 24.8,
+      "end": 26.8,
+      "layout": "bottom_clock",
+      "setup": "hum mit jaayein jahan mile",
+      "impact": "KHAAK SE",
+      "impact_t": 25.8,
+      "style": "crimson_echo"
+    },
+    {
+      "id": "b9",
+      "start": 26.8,
+      "end": 28.6,
+      "layout": "upper_spotlight",
+      "setup": "Tere",
+      "impact": "SHEHAR",
+      "sub_tail": "bhi aaye...",
+      "impact_t": 27.3,
+      "style": "ivory_echo"
+    },
+    {
+      "id": "b10",
+      "start": 28.6,
+      "end": 30.8,
+      "layout": "upper_spotlight",
+      "setup": "par khatam na hue yeh",
+      "impact": "FAASLE",
+      "impact_t": 29.6,
+      "style": "crimson_mirror"
+    }
+  ]
+}
