@@ -40,12 +40,12 @@
   "template:romantic_lofi": {
     "niche": "romantic_lofi",
     "runs": 1,
-    "avg_engagement_pct": 0.63,
-    "best_views": 158,
+    "avg_engagement_pct": 0.62,
+    "best_views": 162,
     "best_hook": "Tag someone you'd send this track to without saying a word 🥀✨",
     "media_scores": {
-      "4044098188834873185": 0.63
+      "4044098188834873185": 0.62
     },
-    "updated_at": "2026-12-04T14:36:22.942275+05:30"
+    "updated_at": "2026-12-05T19:25:47.174520+05:30"
   }
 }
