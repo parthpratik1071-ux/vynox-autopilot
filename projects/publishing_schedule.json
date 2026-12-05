@@ -1,44 +1,28 @@
 {
-  "schedule_version": "2.1.0",
+  "schedule_version": "3.0.0",
   "timezone": "Asia/Kolkata (IST)",
+  "daily_quota": 3,
+  "genre_lock": "LYRIC_VIDEOS_ONLY",
+  "min_spacing_minutes": 60,
   "season": "WINTER",
   "daily_slots": [
     {
+      "slot_name": "Afternoon Scroll Break",
+      "ist_time": "12:30 - 14:15 IST",
+      "utc_time": "07:00 - 08:45 UTC",
+      "crons": ["15 7 * * *", "45 7 * * *", "15 8 * * *"]
+    },
+    {
       "slot_name": "Winter Evening Wind-Down",
-      "ist_time": "18:30 - 20:15 IST",
-      "utc_time": "13:00 - 14:45 UTC",
-      "crons": [
-        "0 13 * * *",
-        "30 13 * * *",
-        "0 14 * * *",
-        "15 14 * * *"
-      ]
+      "ist_time": "18:30 - 20:00 IST",
+      "utc_time": "13:00 - 14:30 UTC",
+      "crons": ["15 13 * * *", "45 13 * * *", "15 14 * * *"]
     },
     {
       "slot_name": "Winter Late-Night Bedtime Peak",
-      "ist_time": "20:45 - 22:45 IST",
-      "utc_time": "15:15 - 17:15 UTC",
-      "crons": [
-        "15 15 * * *",
-        "45 15 * * *",
-        "15 16 * * *",
-        "45 16 * * *"
-      ]
-    }
-  ],
-  "upcoming_releases": [
-    {
-      "order": 20,
-      "date": "2026-11-28 (Tonight)",
-      "target_time": "18:30 - 20:15 IST / 20:45 - 22:45 IST",
-      "song": "Kasoor",
-      "artist": "Prateek Kuhad",
-      "format": "Living 4-Shot 2D Anime MV (AEP Cinema)",
-      "visuals": "Warm bedroom fairy lights, Polaroid smiles, nostalgic golden bokeh, cozy blanket under stars",
-      "queue_file": "projects/queue/20_kasoor_prateek_kuhad.json",
-      "video_path": "projects/series-romantic-animations/14-kasoor-prateek-kuhad/output/film_kasoor_aep.mp4",
-      "cover_path": "projects/series-romantic-animations/14-kasoor-prateek-kuhad/output/cover_aep.jpg",
-      "story_card_path": "projects/series-romantic-animations/14-kasoor-prateek-kuhad/output/story_card.jpg"
+      "ist_time": "21:15 - 23:00 IST",
+      "utc_time": "15:45 - 17:30 UTC",
+      "crons": ["50 15 * * *", "20 16 * * *", "50 16 * * *"]
     }
   ]
 }

@@ -173,65 +173,77 @@ def dispatch_next(force=False):
             except Exception:
                 pass
 
-        # Calculate time in minutes from midnight (IST) with Seasonal Circadian Windows
+        # Calculate time in minutes from midnight (IST) with 3 Safe Spaced Peak Slots (>= 60 min apart)
         mins_now = now.hour * 60 + now.minute
         month = now.month
         day = now.day
 
+        # Slot 1 (Afternoon Break — year-round): 12:30 - 14:15 IST
+        slot1_start = 12 * 60 + 30
+        slot1_end = 14 * 60 + 15
+        slot1_name = "Afternoon Scroll Break"
+
         # Winter Schedule (mid-Nov through Feb): Early dusk, early bedtime cozy scrolling
         if (month == 11 and day >= 15) or month in (12, 1, 2):
             season = "WINTER"
-            slot1_start = 18 * 60 + 30   # 18:30 IST (6:30 PM)
-            slot1_end = 20 * 60 + 15     # 20:15 IST (8:15 PM)
-            slot2_start = 20 * 60 + 45   # 20:45 IST (8:45 PM)
-            slot2_end = 22 * 60 + 45     # 22:45 IST (10:45 PM)
-            slot1_name = "Winter Evening Wind-Down"
-            slot2_name = "Winter Late-Night Bedtime Peak"
-        # Summer Schedule (April through July): Late sunset, late outdoor commute, late peak
+            slot2_start = 18 * 60 + 30   # 18:30 IST
+            slot2_end = 20 * 60 + 0      # 20:00 IST
+            slot3_start = 21 * 60 + 15   # 21:15 IST
+            slot3_end = 23 * 60 + 0      # 23:00 IST
+            slot2_name = "Winter Evening Wind-Down"
+            slot3_name = "Winter Late-Night Bedtime Peak"
+        # Summer Schedule (April through July)
         elif month in (4, 5, 6, 7):
             season = "SUMMER"
-            slot1_start = 19 * 60 + 45   # 19:45 IST (7:45 PM)
-            slot1_end = 21 * 60 + 15     # 21:15 IST (9:15 PM)
-            slot2_start = 22 * 60 + 0    # 22:00 IST (10:00 PM)
-            slot2_end = 24 * 60 + 15     # 00:15 IST (+1 Day)
-            slot1_name = "Summer Evening Wind-Down"
-            slot2_name = "Summer Late-Night Peak"
+            slot2_start = 19 * 60 + 30   # 19:30 IST
+            slot2_end = 21 * 60 + 0      # 21:00 IST
+            slot3_start = 22 * 60 + 15   # 22:15 IST
+            slot3_end = 23 * 60 + 55     # 23:55 IST
+            slot2_name = "Summer Evening Wind-Down"
+            slot3_name = "Summer Late-Night Peak"
         # Transition Baseline (Spring & Autumn / Monsoon)
         else:
             season = "TRANSITION"
-            slot1_start = 19 * 60 + 15   # 19:15 IST (7:15 PM)
-            slot1_end = 20 * 60 + 45     # 20:45 IST (8:45 PM)
-            slot2_start = 21 * 60 + 30   # 21:30 IST (9:30 PM)
-            slot2_end = 23 * 60 + 15     # 23:15 IST (11:15 PM)
-            slot1_name = "Standard Evening Wind-Down"
-            slot2_name = "Standard Late-Night Peak"
+            slot2_start = 19 * 60 + 0    # 19:00 IST
+            slot2_end = 20 * 60 + 30     # 20:30 IST
+            slot3_start = 21 * 60 + 30   # 21:30 IST
+            slot3_end = 23 * 60 + 15     # 23:15 IST
+            slot2_name = "Standard Evening Wind-Down"
+            slot3_name = "Standard Late-Night Peak"
 
-        if slot1_start <= mins_now <= slot1_end:
-            # Slot 1
-            slot1_posted = any(
-                (parse_dt(p.get("published_at")) and (slot1_start - 30) <= (parse_dt(p.get("published_at")).hour * 60 + parse_dt(p.get("published_at")).minute) <= (slot1_end + 30))
+        slots = [
+            (slot1_start, slot1_end, slot1_name),
+            (slot2_start, slot2_end, slot2_name),
+            (slot3_start, slot3_end, slot3_name),
+        ]
+        active_slot = None
+        for idx, (s_start, s_end, s_name) in enumerate(slots):
+            if s_start <= mins_now <= s_end:
+                active_slot = (idx, s_start, s_end, s_name)
+                break
+
+        if active_slot is not None:
+            idx, s_start, s_end, s_name = active_slot
+            already_posted = any(
+                (parse_dt(p.get("published_at")) and (s_start - 30) <= (parse_dt(p.get("published_at")).hour * 60 + parse_dt(p.get("published_at")).minute) <= (s_end + 30))
                 for p in today_posts
             )
-            if slot1_posted:
-                log(f"✅ {slot1_name} Reel already published today ({today_str}). Next slot is {slot2_name}.")
+            if already_posted:
+                next_name = slots[idx + 1][2] if idx + 1 < len(slots) else "Tomorrow Afternoon"
+                log(f"✅ {s_name} Reel already published today ({today_str}). Next slot: {next_name} ({len(today_posts)}/3 daily).")
                 return True
-            log(f"🎯 Slot 1 ({slot1_name}) active ({now.strftime('%H:%M')} IST). Proceeding to dispatch...")
-        elif slot2_start <= mins_now <= slot2_end:
-            # Slot 2
-            slot2_posted = any(
-                (parse_dt(p.get("published_at")) and (slot2_start - 30) <= (parse_dt(p.get("published_at")).hour * 60 + parse_dt(p.get("published_at")).minute) <= (slot2_end + 30))
-                for p in today_posts
-            )
-            if slot2_posted:
-                log(f"✅ {slot2_name} Reel already published today ({today_str}). Daily quota fulfilled!")
+            if len(today_posts) >= 3:
+                log(f"✅ Daily safe cap reached (3/3 Reels published on {today_str}). Protecting account health.")
                 return True
-            log(f"🎯 Slot 2 ({slot2_name}) active ({now.strftime('%H:%M')} IST). Proceeding to dispatch...")
+            log(f"🎯 Slot {idx + 1}/3 ({s_name}) active ({now.strftime('%H:%M')} IST). Proceeding to dispatch...")
         else:
-            s1_str = f"{slot1_start//60:02d}:{slot1_start%60:02d}–{slot1_end//60:02d}:{slot1_end%60:02d}"
-            s2_str = f"{slot2_start//60:02d}:{slot2_start%60:02d}–{slot2_end//60:02d}:{slot2_end%60:02d}"
+            sched_str = " | ".join(
+                f"Slot {i+1}: {s//60:02d}:{s%60:02d}–{e//60:02d}:{e%60:02d} IST"
+                for i, (s, e, _) in enumerate(slots)
+            )
             log(
                 f"⏳ Current time ({now.strftime('%H:%M')} IST, Season: {season}) is outside peak audience publishing windows "
-                f"(Slot 1: {s1_str} IST | Slot 2: {s2_str} IST). Aborting off-hours dispatch to protect organic reach."
+                f"({sched_str}). Aborting off-hours dispatch to protect organic reach."
             )
             return False
 
