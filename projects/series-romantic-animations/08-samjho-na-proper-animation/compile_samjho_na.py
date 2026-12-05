@@ -1,1 +1,0 @@
-render_living_cinematic_mv.py
