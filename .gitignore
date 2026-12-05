@@ -15,7 +15,10 @@ projects/**/frames/
 projects/**/verify/
 projects/**/tmp_*/
 projects/**/audio_*/
-projects/shakti-3d-cgi/render_full.log
+engine3d/blender_lyric_studio/frames/
+engine3d/blender_lyric_studio/tmp/
+engine3d/blender_lyric_studio/verify/
+engine3d/blender_lyric_studio/*.log
 *.wav
 *.pcm
 *.log
