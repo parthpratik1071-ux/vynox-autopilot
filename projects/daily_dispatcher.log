@@ -348,3 +348,12 @@
 [2026-12-03 21:39:00] 📊 Remaining queued items: 0
 [2026-12-03 21:39:09] ☁️ Synced queue and archive state to origin/main.
 [2026-12-03 21:45:06] ⚠️ No queued Reels found in projects/queue/! Queue is empty.
+[2026-12-05 20:47:37] 📦 Processing queue item: 2026-12-05_01_downers_at_dusk_dhh.json
+[2026-12-05 20:47:37] 🎬 Uploading video: /home/runner/work/vynox-autopilot/vynox-autopilot/projects/series-dhh-lyric-videos/01-downers-at-dusk/output/film_downers_at_dusk.mp4
+[2026-12-05 20:48:10] ✅ Reel posted successfully: https://www.instagram.com/reel/DgklR7jTXAq/
+[2026-12-05 20:48:10] 🎨 Rendering high-aesthetic glassmorphic Story Promo Card for 'Downers at Dusk — Talha Anjum | Dark Crimson Spotlight Lyric Reel'...
+[2026-12-05 20:48:10] 📸 Publishing companion Story Promo Card (story_card.jpg) to Instagram Stories...
+[2026-12-05 20:48:24] ✅ Story Promo Card live on Instagram Stories! (ID: 4045522642516687827)
+[2026-12-05 20:48:24] ℹ️ YouTube Shorts cross-posting skipped (YOUTUBE_AUTH_FAILED)
+[2026-12-05 20:48:24] 📁 Archived record to: 2026-12-05_2026-12-05_01_downers_at_dusk_dhh.json
+[2026-12-05 20:48:24] 📊 Remaining queued items: 0
