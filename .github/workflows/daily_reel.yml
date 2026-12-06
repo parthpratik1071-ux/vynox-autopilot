@@ -2,15 +2,20 @@ name: Daily Instagram Reel Publisher
 
 on:
   schedule:
-    # 4 Daily Cloud Failover Slots (synchronized with local crontab + 4/day schedule):
-    # Slot 1 (AI #1 - 12:45-14:15 IST / 07:15 UTC):
-    - cron: '15 7 * * *'
-    # Slot 2 (User #1 Reserved - 18:28-19:20 IST / 13:00 UTC):
-    - cron: '0 13 * * *'
-    # Slot 3 (AI #2 - 20:15-21:30 IST / 14:45 UTC):
-    - cron: '45 14 * * *'
-    # Slot 4 (AI #3 - 21:45-23:30 IST / 16:15 UTC):
-    - cron: '15 16 * * *'
+    # Off-peak UTC minutes staggered across all 4 slots so GitHub never drops a whole window:
+    # Slot 1 (AI #1 - 12:30-15:00 IST / 07:19 & 07:49 UTC):
+    - cron: '19 7 * * *'
+    - cron: '49 7 * * *'
+    # Slot 2 (User #1 Reserved - 18:28-20:00 IST / 13:02 & 13:23 UTC):
+    - cron: '2 13 * * *'
+    - cron: '23 13 * * *'
+    # Slot 3 (AI #2 - 20:01-21:44 IST / 14:37 & 15:07 UTC):
+    - cron: '37 14 * * *'
+    - cron: '7 15 * * *'
+    # Slot 4 (AI #3 - 21:45-23:50 IST / 16:23, 16:53 & 17:23 UTC):
+    - cron: '23 16 * * *'
+    - cron: '53 16 * * *'
+    - cron: '23 17 * * *'
   workflow_dispatch:
     inputs:
       force:

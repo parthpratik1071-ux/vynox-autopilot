@@ -208,17 +208,17 @@ def dispatch_next(force=False, fast_exact=False):
             except Exception:
                 pass
 
-        # 4 Daily Safe Spaced Slots (>= 105m apart) mixing 2D + 3D + User 18:30 Exact:
-        #   Slot 1 (13:05 IST): Old 2D AEP Lyric (fallback 3D)
-        #   Slot 2 (18:30 IST EXACT): User's Own Video ONLY
-        #   Slot 3 (20:30 IST): 3D Dual-Engine Lyric (fallback 2D)
-        #   Slot 4 (22:15 IST): Balanced 2D/3D AI Lyric (auto-balances today's mix)
+        # 4 Daily Safe Spaced Slots (>= 60m cooldown enforced below), contiguous AI catchup:
+        #   Slot 1 (12:30 - 15:00 IST): Old 2D Sunset Lyric (fallback 3D)
+        #   Slot 2 (18:28 - 20:00 IST): User's Own Video ONLY (18:30 Exact locally)
+        #   Slot 3 (20:01 - 21:44 IST): 3D Dual-Engine Lyric (fallback 2D)
+        #   Slot 4 (21:45 - 23:50 IST): Balanced 2D/3D AI Lyric (auto-balances today's mix)
         mins_now = now.hour * 60 + now.minute
         slots = [
-            (12 * 60 + 45, 14 * 60 + 15, "Afternoon Scroll Break (2D Lyric #1)", "ai_lyric"),
-            (18 * 60 + 28, 19 * 60 + 20, "Your Evening Prime Drop (6:30 PM Exact)", "user_upload"),
-            (20 * 60 + 15, 21 * 60 + 30, "Night Prime Scroll (3D Lyric #2)", "ai_lyric"),
-            (21 * 60 + 45, 23 * 60 + 30, "Late-Night Peak (2D/3D Lyric #3)", "ai_lyric"),
+            (12 * 60 + 30, 15 * 60 + 0, "Afternoon Scroll Break (2D Lyric #1)", "ai_lyric"),
+            (18 * 60 + 28, 20 * 60 + 0, "Your Evening Prime Drop (6:30 PM Exact)", "user_upload"),
+            (20 * 60 + 1, 21 * 60 + 44, "Night Prime Scroll (3D Lyric #2)", "ai_lyric"),
+            (21 * 60 + 45, 23 * 60 + 50, "Late-Night Peak (2D/3D Lyric #3)", "ai_lyric"),
         ]
         active_slot = None
         for idx, (s_start, s_end, s_name, s_type) in enumerate(slots):
@@ -230,20 +230,25 @@ def dispatch_next(force=False, fast_exact=False):
             idx, s_start, s_end, s_name, s_type = active_slot
             active_slot_idx = idx + 1
             active_slot_type = s_type
+            if len(today_posts) >= 4:
+                log(f"✅ Daily 4/4 safe cap reached ({today_str}). Protecting account health.")
+                return True
             already_posted = any(
                 (p.get("slot_index") == active_slot_idx)
                 or (
                     parse_dt(p.get("published_at"))
-                    and (s_start - 5) <= (parse_dt(p.get("published_at")).hour * 60 + parse_dt(p.get("published_at")).minute) <= (s_end + 5)
+                    and s_start <= (parse_dt(p.get("published_at")).hour * 60 + parse_dt(p.get("published_at")).minute) <= s_end
                 )
                 for p in today_posts
             )
-            if already_posted:
+            # In Slot 4 (21:45-23:50), if Slot 3 never ran today (e.g. PC was off), allow catchup up to daily AI cap (3 AI / 4 total)
+            ai_posted_today = sum(1 for p in today_posts if p.get("slot_type", "ai_lyric") != "user_upload")
+            if already_posted and not (active_slot_idx == 4 and ai_posted_today < 3 and ai_queue):
                 next_name = slots[idx + 1][2] if idx + 1 < len(slots) else "Tomorrow Afternoon"
                 log(f"✅ {s_name} already published today ({today_str}). Next slot: {next_name} ({len(today_posts)}/4 daily).")
                 return True
-            if len(today_posts) >= 4:
-                log(f"✅ Daily 4/4 safe cap reached ({today_str}). Protecting account health.")
+            if active_slot_type == "ai_lyric" and ai_posted_today >= 3:
+                log(f"✅ All 3 AI lyric slots already published today ({today_str}); reserving Slot 2 for user uploads.")
                 return True
             log(f"🎯 Slot {active_slot_idx}/4 ({s_name}) active ({now.strftime('%H:%M')} IST). Proceeding...")
         else:
