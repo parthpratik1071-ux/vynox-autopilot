@@ -41,40 +41,41 @@ import duplicate_guard  # noqa: E402
 LYRIC_CATALOG = {
     "cold_hours": {
         "slug": "cold-hours-aleemrk",
-        "title": "Cold Hours — Aleemrk | Dual-3D Dopamine Loop Lyric Reel",
+        "title": "Cold Hours — Aleemrk | Dual-3D Lyric Reel",
         "song_title": "Cold Hours",
         "artist": "Aleemrk • Prod. Umair",
         "youtube_id": "f-x83gtvqgA",
-        "start_sec": 39.3,
-        "duration": 29.8,
+        "start_sec": 39.5,
+        "duration": 29.5,
         "fps": 30,
         "accent_hex": 0xE8222A,
         "scenes": ["sleepless_chair", "cracked_clock", "diverging_roads"],
         "loop_steps": [
-            {"t": 0.0, "flag": "STAKES", "label": "01 SLEEPLESS"},
-            {"t": 3.0, "flag": "QUESTION", "label": "02 WAIT..."},
-            {"t": 6.0, "flag": "TWIST ?", "label": "03 HEAD FAKE"},
-            {"t": 15.0, "flag": "RE-HOOK", "label": "04 UNRESOLVED"},
+            {"t": 0.0, "flag": "1"},
+            {"t": 2.9, "flag": "2"},
+            {"t": 5.6, "flag": "3"},
+            {"t": 14.6, "flag": "4"},
         ],
         "sfx_cues": [
             {"t": 0.12, "type": "bulb_click", "gain_db": -16},
-            {"t": 5.10, "type": "sub_swell", "dur": 0.9, "gain_db": -15},
-            {"t": 6.00, "type": "kick_impact", "gain_db": -14},
-            {"t": 15.00, "type": "tick_snap", "gain_db": -16},
+            {"t": 4.80, "type": "sub_swell", "dur": 0.8, "gain_db": -15},
+            {"t": 5.60, "type": "kick_impact", "gain_db": -14},
+            {"t": 14.60, "type": "tick_snap", "gain_db": -16},
             {"t": 22.80, "type": "kick_impact", "gain_db": -15},
         ],
         "beats": [
-            {"id": "c1", "start": 0.0, "end": 3.0, "mode": "capsule", "setup": "Raat ka yeh aalam...", "words": ["Jaana", "teri", "yaadein", "sone", "nahi", "deti"], "impact_t": 0.3},
-            {"id": "c2", "start": 3.0, "end": 6.0, "mode": "capsule", "setup": "Lete-lete is bistar pe...", "words": ["Kab", "ho", "jaata", "hai", "savera..."], "impact_t": 3.3},
-            {"id": "c3", "start": 6.0, "end": 9.0, "mode": "mirror", "setup": "Mujhe nahi pata", "impact": "MAT POOCHO NA", "impact_t": 6.2, "style": "crimson_mirror"},
-            {"id": "c4", "start": 9.0, "end": 12.0, "mode": "capsule", "setup": "Khwaab poore karne ko", "words": ["sab", "kho", "dunga..."], "impact_t": 9.3},
-            {"id": "c5", "start": 12.0, "end": 15.0, "mode": "mirror", "setup": "Pehle hi sab kho chuka hoon", "impact": "KYA KHAAK KHO DUNGA", "impact_t": 12.3, "style": "crimson_mirror"},
-            {"id": "c6", "start": 15.0, "end": 19.2, "mode": "echo", "setup": "Akelepan mein lagta hai", "impact": "POORI RAAT RO DUNGA", "impact_t": 15.4, "style": "ivory_echo"},
-            {"id": "c7", "start": 19.2, "end": 23.4, "mode": "capsule", "setup": "Asliyat se bhaag ke", "words": ["jaaunga", "kahan", "main", "bata", "de"], "impact_t": 19.6},
-            {"id": "c8", "start": 23.4, "end": 27.6, "mode": "mirror", "setup": "Idhar kaafi pesh hote", "impact": "HAADSE", "impact_t": 25.0, "style": "crimson_mirror"},
-            {"id": "c9", "start": 27.6, "end": 29.8, "mode": "echo", "setup": "Aleem... kidhar", "impact": "GHAYAB HO GAYE?", "impact_t": 27.9, "style": "crimson_echo"},
+            {"id": "c1", "start": 0.1, "end": 2.9, "mode": "capsule", "setup": "Jaana teri yaadein", "words": ["mujhe", "sone", "nahi", "deti"], "impact_t": 1.1},
+            {"id": "c2", "start": 2.9, "end": 5.6, "mode": "capsule", "setup": "Lete-lete is bistar pe", "words": ["kab", "ho", "jaata", "savera"], "impact_t": 4.0},
+            {"id": "c3", "start": 5.6, "end": 8.6, "mode": "mirror", "setup": "Mujhe nahi pata hai", "impact": "MAT POOCHO NA", "impact_t": 6.8, "style": "crimson_mirror"},
+            {"id": "c4", "start": 8.6, "end": 11.6, "mode": "capsule", "setup": "Apne khwaab poore karne", "words": ["sab", "kho", "dunga"], "impact_t": 10.1},
+            {"id": "c5", "start": 11.6, "end": 14.6, "mode": "mirror", "setup": "Pehle hi sab kho chuka", "impact": "KYA KHAAK KHO DUNGA", "impact_t": 13.0, "style": "crimson_mirror"},
+            {"id": "c6", "start": 14.6, "end": 18.8, "mode": "echo", "setup": "Akelepan mein lagta hai", "impact": "POORI RAAT RO DUNGA", "impact_t": 15.8, "style": "ivory_echo"},
+            {"id": "c7", "start": 18.8, "end": 22.8, "mode": "capsule", "setup": "Asliyat se bhaag ke", "words": ["jaaunga", "kahan", "main", "bata", "de"], "impact_t": 20.1},
+            {"id": "c8", "start": 22.8, "end": 25.0, "mode": "capsule", "setup": "Zindagi tamasha jo kamata", "words": ["woh", "udata", "chand", "bachata"], "impact_t": 23.6},
+            {"id": "c9", "start": 25.0, "end": 27.6, "mode": "mirror", "setup": "Kyunki idhar kaafi pesh hote", "impact": "HAADSE", "impact_t": 26.4, "style": "crimson_mirror"},
+            {"id": "c10", "start": 27.6, "end": 29.5, "mode": "echo", "setup": "Aleem...", "impact": "ALEEM...", "impact_t": 27.9, "style": "crimson_echo"},
         ],
-        "caption": "Pehle hi sab kho chuka hoon... ab kya khaak kho dunga. 🥀🕯️\n\nAleemrk — Cold Hours (Prod. Umair).\nBuilt with Dual-3D Engines (Three.js WebGL + Depth Anything V2 Parallax) & Dopamine Loop pacing.\n\nComment the next DHH song you want visualised 👇🔥\n\n#coldhours #aleemrk #desihiphop #dhh #3danimation #lyricvideo #kinetictypography #reelsindia #trendingreels",
+        "caption": "Pehle hi sab kho chuka hoon... ab kya khaak kho dunga. 🥀🕯️\n\nAleemrk — Cold Hours (Prod. Umair).\nDual-3D WebGL + Depth Parallax lyric reel.\n\nComment the next DHH song you want visualised 👇🔥\n\n#coldhours #aleemrk #desihiphop #dhh #lyricvideo #kinetictypography #reelsindia #trendingreels",
     },
     "sajde": {
         "slug": "sajde-faheem-abdullah",
@@ -89,23 +90,26 @@ LYRIC_CATALOG = {
         "scenes": ["courtyard_lantern", "prayer_kneel", "burning_palm"],
         "loop_steps": [
             {"t": 0.0, "flag": "1"},
-            {"t": 3.8, "flag": "2"},
-            {"t": 7.6, "flag": "3"},
+            {"t": 3.5, "flag": "2"},
+            {"t": 7.5, "flag": "3"},
             {"t": 19.6, "flag": "4"},
         ],
         "sfx_cues": [
             {"t": 0.15, "type": "bulb_click", "gain_db": -16},
-            {"t": 6.70, "type": "sub_swell", "dur": 0.9, "gain_db": -15},
-            {"t": 7.60, "type": "kick_impact", "gain_db": -14},
+            {"t": 6.60, "type": "sub_swell", "dur": 0.9, "gain_db": -15},
+            {"t": 7.50, "type": "kick_impact", "gain_db": -14},
             {"t": 19.60, "type": "tick_snap", "gain_db": -16},
         ],
         "beats": [
-            {"id": "s1", "start": 0.0, "end": 3.8, "mode": "capsule", "setup": "Dil ki khamoshi...", "words": ["Isliye..."], "impact_t": 0.4},
-            {"id": "s2", "start": 3.8, "end": 7.6, "mode": "capsule", "setup": "Bina kahe woh", "words": ["gaya", "mujhe", "chhod", "kar..."], "impact_t": 4.1},
-            {"id": "s3", "start": 7.6, "end": 13.6, "mode": "mirror", "setup": "Zaaya sapne, zaaya apne", "impact": "ZAAYA MERI ZINDAGI", "impact_t": 9.8, "style": "crimson_mirror"},
-            {"id": "s4", "start": 13.6, "end": 19.6, "mode": "echo", "setup": "Zaaya sapne, zaaya apne", "impact": "MERI HAR KHUSHI", "impact_t": 15.8, "style": "ivory_echo"},
-            {"id": "s5", "start": 19.6, "end": 25.4, "mode": "mirror", "setup": "Zaaya sapne, zaaya apne", "impact": "ZAAYA CHAAHATEIN", "impact_t": 21.8, "style": "crimson_mirror"},
-            {"id": "s6", "start": 25.4, "end": 30.0, "mode": "echo", "setup": "Zaaya sapne, zaaya apne", "impact": "HAR KHUSHI HAI...", "impact_t": 27.2, "style": "crimson_echo"},
+            {"id": "s1", "start": 1.4, "end": 3.5, "mode": "capsule", "setup": "", "words": ["Isliye..."], "impact_t": 1.6},
+            {"id": "s2", "start": 3.5, "end": 7.5, "mode": "capsule", "setup": "Gaya mujhe", "words": ["chhod", "kar..."], "impact_t": 4.4},
+            {"id": "s3", "start": 7.5, "end": 10.2, "mode": "capsule", "setup": "Zaaya sapne,", "words": ["zaaya", "apne..."], "impact_t": 8.4},
+            {"id": "s4", "start": 10.2, "end": 13.5, "mode": "mirror", "setup": "Zaaya meri", "impact": "ZINDAGI HAI", "impact_t": 10.8, "style": "crimson_mirror"},
+            {"id": "s5", "start": 13.5, "end": 16.4, "mode": "capsule", "setup": "Zaaya sapne,", "words": ["zaaya", "apne..."], "impact_t": 14.3},
+            {"id": "s6", "start": 16.4, "end": 19.6, "mode": "echo", "setup": "Zaaya meri", "impact": "HAR KHUSHI HAI", "impact_t": 17.0, "style": "ivory_echo"},
+            {"id": "s7", "start": 19.6, "end": 22.4, "mode": "capsule", "setup": "Zaaya sapne,", "words": ["zaaya", "apne..."], "impact_t": 20.4},
+            {"id": "s8", "start": 22.4, "end": 25.6, "mode": "mirror", "setup": "Zaaya meri", "impact": "CHAAHATEIN HAIN", "impact_t": 23.0, "style": "crimson_mirror"},
+            {"id": "s9", "start": 25.6, "end": 30.0, "mode": "echo", "setup": "Zaaya sapne, zaaya apne", "impact": "MERI HAR KHUSHI", "impact_t": 27.2, "style": "crimson_echo"},
         ],
         "caption": "Zaaya sapne, zaaya apne... zaaya meri zindagi hai. 🕯️🥀✨\n\nFaheem Abdullah & Huzaif Nazar — Sajde.\nDual-3D WebGL + Depth Parallax lyric experience.\n\nWhich song next? Drop it below 👇\n\n#sajde #faheemabdullah #3dlyricvideo #hindisongs #aestheticreels #reelsindia #trendingreels",
     },
@@ -122,23 +126,26 @@ LYRIC_CATALOG = {
         "scenes": ["moonlit_arch", "horizon_bridge", "skyline_starlight"],
         "loop_steps": [
             {"t": 0.0, "flag": "1"},
-            {"t": 5.0, "flag": "2"},
-            {"t": 9.0, "flag": "3"},
+            {"t": 5.9, "flag": "2"},
+            {"t": 11.8, "flag": "3"},
             {"t": 20.8, "flag": "4"},
         ],
         "sfx_cues": [
             {"t": 0.15, "type": "bulb_click", "gain_db": -16},
-            {"t": 8.10, "type": "sub_swell", "dur": 0.9, "gain_db": -16},
-            {"t": 9.00, "type": "kick_impact", "gain_db": -15},
+            {"t": 11.00, "type": "sub_swell", "dur": 0.8, "gain_db": -16},
+            {"t": 11.80, "type": "kick_impact", "gain_db": -15},
         ],
         "beats": [
-            {"id": "p1", "start": 0.0, "end": 5.0, "mode": "capsule", "setup": "And nothing says I love you", "words": ["like", "your", "eyes"], "impact_t": 0.5},
-            {"id": "p2", "start": 5.0, "end": 9.0, "mode": "mirror", "setup": "Fill my lips with", "impact": "CARBON DIOXIDE", "impact_t": 5.6, "style": "crimson_mirror"},
-            {"id": "p3", "start": 9.0, "end": 12.8, "mode": "capsule", "setup": "I just wanna feel like", "words": ["I", "deserve", "you"], "impact_t": 9.4},
-            {"id": "p4", "start": 12.8, "end": 15.8, "mode": "echo", "setup": "'Cuz you", "impact": "DESERVE ME", "impact_t": 13.3, "style": "ivory_echo"},
-            {"id": "p5", "start": 15.8, "end": 20.8, "mode": "capsule", "setup": "What I'm missing, what I", "words": ["can", "never", "be"], "impact_t": 16.5},
-            {"id": "p6", "start": 20.8, "end": 25.0, "mode": "capsule", "setup": "I just wanna feel like", "words": ["I", "deserve", "you"], "impact_t": 21.2},
-            {"id": "p7", "start": 25.0, "end": 29.0, "mode": "mirror", "setup": "'Cuz you", "impact": "DESERVE ME", "impact_t": 25.6, "style": "crimson_mirror"},
+            {"id": "p1", "start": 0.0, "end": 3.2, "mode": "capsule", "setup": "Nothing says I love you", "words": ["like", "your", "eyes"], "impact_t": 1.6},
+            {"id": "p2", "start": 3.2, "end": 5.9, "mode": "mirror", "setup": "Fill my lips with", "impact": "CARBON DIOXIDE", "impact_t": 4.2, "style": "crimson_mirror"},
+            {"id": "p3", "start": 5.9, "end": 9.2, "mode": "capsule", "setup": "I just wanna feel like", "words": ["I", "deserve", "you"], "impact_t": 7.2},
+            {"id": "p4", "start": 9.2, "end": 11.8, "mode": "echo", "setup": "'Cuz you", "impact": "DESERVE ME", "impact_t": 9.9, "style": "ivory_echo"},
+            {"id": "p5", "start": 11.8, "end": 14.8, "mode": "capsule", "setup": "Baby it's the way", "words": ["that", "you", "can", "see"], "impact_t": 12.6},
+            {"id": "p6", "start": 14.8, "end": 17.8, "mode": "capsule", "setup": "What I'm missing, what", "words": ["I", "can", "never", "be"], "impact_t": 15.8},
+            {"id": "p7", "start": 17.8, "end": 20.8, "mode": "capsule", "setup": "I just wanna feel like", "words": ["I", "deserve", "you"], "impact_t": 19.0},
+            {"id": "p8", "start": 20.8, "end": 23.6, "mode": "mirror", "setup": "'Cuz you", "impact": "DESERVE ME", "impact_t": 21.6, "style": "crimson_mirror"},
+            {"id": "p9", "start": 23.6, "end": 26.8, "mode": "capsule", "setup": "Maybe you were wrong", "words": ["and", "I", "was", "right"], "impact_t": 24.8},
+            {"id": "p10", "start": 26.8, "end": 29.0, "mode": "echo", "setup": "Won't you stay", "impact": "ANOTHER NIGHT", "impact_t": 27.6, "style": "ivory_echo"},
         ],
         "caption": "Nothing says I love you like your eyes... 🌙🕯️\n\nPrateek Kuhad — Co2.\nDual-3D Depth Parallax + lyric visual.\n\n#co2 #prateekkuhad #indieindia #lyricvideo #3dcinema #reelsindia #aestheticreels",
     },
@@ -656,48 +663,69 @@ def render_lyric_overlay(base_rgb: np.ndarray, t: float, dur: float, track: dict
             sbb = draw.textbbox((0, 0), setup_txt, font=sf)
             sw = sbb[2] - sbb[0]
             dy = int((1.0 - enter_p) * 20)
-            draw.text(((W - sw) // 2, 275 + dy), setup_txt, font=sf, fill=(244, 236, 228, int(235 * vis)))
+            setup_y = (256 if mode == "capsule" else 275) + dy
+            draw.text(((W - sw) // 2, setup_y), setup_txt, font=sf, fill=(244, 236, 228, int(235 * vis)))
 
         if mode == "capsule":
-            # UPPER-ONLY active word-highlight capsule pill (never covers bottom character!)
+            # UPPER-ONLY centered active word-highlight capsule with symmetrical padding & max-width guard
             words = beat["words"]
             elapsed = max(0.0, t - it)
-            span = max(0.25, e - it - 0.15)
+            span = max(0.25, e - it - 0.10)
             active_idx = min(len(words) - 1, int((elapsed / span) * len(words)))
-            gap = 18
+            word_pad_x = 18
+            gap = 16
+            pill_font = fonts["pill_word"]
             boxes = []
             tot_w = 0
             max_h = 0
             for w in words:
-                bb = draw.textbbox((0, 0), w, font=fonts["pill_word"])
+                bb = draw.textbbox((0, 0), w, font=pill_font)
                 ww, wh = bb[2] - bb[0], bb[3] - bb[1]
-                boxes.append((w, ww, wh, bb[1]))
-                tot_w += ww + 28
+                boxes.append((w, ww, wh, bb[0], bb[1]))
+                tot_w += ww + word_pad_x * 2
                 max_h = max(max_h, wh)
             tot_w += gap * (len(words) - 1)
+
+            # Shrink typography cleanly if > 880px so capsule never touches screen edges
+            if tot_w > 880:
+                pill_font = fonts["pill_sm"]
+                boxes = []
+                tot_w = 0
+                max_h = 0
+                word_pad_x = 14
+                gap = 12
+                for w in words:
+                    bb = draw.textbbox((0, 0), w, font=pill_font)
+                    ww, wh = bb[2] - bb[0], bb[3] - bb[1]
+                    boxes.append((w, ww, wh, bb[0], bb[1]))
+                    tot_w += ww + word_pad_x * 2
+                    max_h = max(max_h, wh)
+                tot_w += gap * (len(words) - 1)
+
             px = (W - tot_w) // 2
-            py = 365 - int((1.0 - enter_p) * 18)
+            py = (382 if setup_txt else 362) - int((1.0 - enter_p) * 16)
             draw.rounded_rectangle(
-                [(px - 24, py - 18), (px + tot_w + 24, py + max_h + 24)],
-                radius=26,
-                fill=(14, 14, 18, int(218 * vis)),
-                outline=(235, 38, 46, int(115 * vis)),
+                [(px - 20, py - 16), (px + tot_w + 20, py + max_h + 22)],
+                radius=24,
+                fill=(14, 14, 18, int(224 * vis)),
+                outline=(235, 38, 46, int(125 * vis)),
                 width=2,
             )
             cur_x = px
-            for idx, (w, ww, wh, top_off) in enumerate(boxes):
+            for idx, (w, ww, wh, left_off, top_off) in enumerate(boxes):
+                box_w = ww + word_pad_x * 2
                 is_act = idx == active_idx
                 if is_act:
                     draw.rounded_rectangle(
-                        [(cur_x - 8, py - 8), (cur_x + ww + 36, py + max_h + 14)],
-                        radius=16,
-                        fill=(252, 248, 244, int(248 * vis)),
+                        [(cur_x, py - 6), (cur_x + box_w, py + max_h + 12)],
+                        radius=14,
+                        fill=(252, 248, 244, int(250 * vis)),
                     )
-                    draw.text((cur_x + 14, py - top_off + 2), w, font=fonts["pill_word"], fill=(12, 10, 12, int(252 * vis)))
+                    draw.text((cur_x + word_pad_x - left_off, py - top_off + 2), w, font=pill_font, fill=(12, 10, 12, int(252 * vis)))
                 else:
-                    col = (218, 212, 210, int(225 * vis)) if idx < active_idx else (130, 125, 132, int(190 * vis))
-                    draw.text((cur_x + 14, py - top_off + 2), w, font=fonts["pill_word"], fill=col)
-                cur_x += ww + 28 + gap
+                    col = (224, 218, 214, int(230 * vis)) if idx < active_idx else (138, 134, 140, int(195 * vis))
+                    draw.text((cur_x + word_pad_x - left_off, py - top_off + 2), w, font=pill_font, fill=col)
+                cur_x += box_w + gap
         else:
             # Crimson Mirror / Echo Hero Impact Typography (@lokilevelup + @getkeyframes physics)
             imp_txt = beat["impact"]
@@ -708,6 +736,9 @@ def render_lyric_overlay(base_rgb: np.ndarray, t: float, dur: float, track: dict
                 sc = overshoot_scale(dt, 0.09, 0.22)
                 ifnt = fonts["impact_lg"] if len(imp_txt) <= 10 else fonts["impact_md"]
                 ibb = draw.textbbox((0, 0), imp_txt, font=ifnt)
+                if (ibb[2] - ibb[0]) > 900:
+                    ifnt = fonts["impact_sm"]
+                    ibb = draw.textbbox((0, 0), imp_txt, font=ifnt)
                 iw, ih = ibb[2] - ibb[0], ibb[3] - ibb[1]
                 pad = 72
                 tmp = Image.new("RGBA", (iw + pad * 2, ih + pad * 2), (0, 0, 0, 0))
@@ -833,9 +864,11 @@ def produce_track(track_key: str, force: bool = False) -> Path | None:
     fonts = {
         "serif_sm": ImageFont.truetype(str(REPO_ROOT / "assets/fonts/PlayfairDisplay-Italic.ttf"), 50),
         "serif_lg": ImageFont.truetype(str(REPO_ROOT / "assets/fonts/PlayfairDisplay-Italic.ttf"), 64),
+        "impact_sm": ImageFont.truetype(str(REPO_ROOT / "assets/fonts/Anton-Regular.ttf"), 78),
         "impact_md": ImageFont.truetype(str(REPO_ROOT / "assets/fonts/Anton-Regular.ttf"), 98),
         "impact_lg": ImageFont.truetype(str(REPO_ROOT / "assets/fonts/Anton-Regular.ttf"), 132),
         "pill_word": ImageFont.truetype(str(REPO_ROOT / "assets/fonts/BebasNeue-Regular.ttf"), 60),
+        "pill_sm": ImageFont.truetype(str(REPO_ROOT / "assets/fonts/BebasNeue-Regular.ttf"), 48),
     }
 
     fps = int(track["fps"])
