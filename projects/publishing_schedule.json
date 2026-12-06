@@ -1,9 +1,10 @@
 {
-  "schedule_version": "4.0.0",
+  "schedule_version": "4.1.0",
   "timezone": "Asia/Kolkata (IST)",
   "daily_quota": 4,
   "composition": {
-    "ai_lyric": 3,
+    "ai_2d_lyric": "1-2 per day",
+    "ai_3d_lyric": "1-2 per day",
     "user_upload": 1
   },
   "genre_lock": "LYRIC_VIDEOS_ONLY_FOR_AI",
@@ -12,12 +13,12 @@
   "daily_slots": [
     {
       "slot_index": 1,
-      "slot_name": "Afternoon Scroll Break (AI #1)",
-      "slot_type": "ai_lyric",
+      "slot_name": "Afternoon Scroll Break (Old 2D AEP Lyric)",
+      "slot_type": "ai_2d_lyric",
       "exact_ist": "13:05",
       "ist_time": "12:45 - 14:15 IST",
       "utc_time": "07:15 - 08:45 UTC",
-      "crons": ["20 7 * * *"]
+      "crons": ["15 7 * * *"]
     },
     {
       "slot_index": 2,
@@ -30,21 +31,21 @@
     },
     {
       "slot_index": 3,
-      "slot_name": "Night Prime Scroll (AI #2)",
-      "slot_type": "ai_lyric",
+      "slot_name": "Night Prime Scroll (3D Dual-Engine Lyric)",
+      "slot_type": "ai_3d_lyric",
       "exact_ist": "20:30",
       "ist_time": "20:15 - 21:30 IST",
       "utc_time": "14:45 - 16:00 UTC",
-      "crons": ["50 14 * * *"]
+      "crons": ["45 14 * * *"]
     },
     {
       "slot_index": 4,
-      "slot_name": "Late-Night Peak (AI #3)",
+      "slot_name": "Late-Night Peak (Auto-Balanced 2D/3D Lyric)",
       "slot_type": "ai_lyric",
       "exact_ist": "22:15",
       "ist_time": "21:45 - 23:30 IST",
       "utc_time": "16:15 - 18:00 UTC",
-      "crons": ["20 16 * * *"]
+      "crons": ["15 16 * * *"]
     }
   ]
 }

@@ -33,8 +33,10 @@ IST = datetime.timezone(datetime.timedelta(hours=5, minutes=30))
 
 sys.path.insert(0, str(REPO_ROOT / "engine3d"))
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
+import os
 import studio  # noqa: E402
 import duplicate_guard  # noqa: E402
+import aep_cinema_engine  # noqa: E402
 
 
 # ---------- Built-in Viral Lyric Catalog (DHH & Indie Only) ----------
@@ -151,15 +153,16 @@ LYRIC_CATALOG = {
     },
     "jhol": {
         "slug": "jhol-maanu-annural-khalid",
-        "title": "Jhol — Maanu & Annural Khalid | Dual-3D Lyric Reel",
+        "title": "Jhol — Maanu & Annural Khalid | 2D AEP Lyric Reel",
         "song_title": "Jhol",
         "artist": "Maanu & Annural Khalid",
+        "render_mode": "2d_aep",
         "youtube_id": "-2RAq5o5pwc",
         "start_sec": 158.8,
         "duration": 29.5,
         "fps": 30,
         "accent_hex": 0xE8222A,
-        "scenes": ["courtyard_lantern", "moonlit_arch", "burning_palm"],
+        "scenes": ["rooftop_golden_hour", "lakeside_twilight_boat", "fairylight_balcony"],
         "loop_steps": [
             {"t": 0.0, "flag": "1"},
             {"t": 4.8, "flag": "2"},
@@ -220,15 +223,16 @@ LYRIC_CATALOG = {
     },
     "departure_lane": {
         "slug": "departure-lane-talha-anjum",
-        "title": "Departure Lane — Talha Anjum | Dual-3D Lyric Reel",
+        "title": "Departure Lane — Talha Anjum | 2D AEP Lyric Reel",
         "song_title": "Departure Lane",
         "artist": "Talha Anjum • Umair",
+        "render_mode": "2d_aep",
         "youtube_id": "UG6ziVK5ykY",
         "start_sec": 110.0,
         "duration": 30.0,
         "fps": 30,
         "accent_hex": 0xE8222A,
-        "scenes": ["diverging_roads", "skyline_starlight", "horizon_bridge"],
+        "scenes": ["fairylight_balcony", "monsoon_window_warmth", "lakeside_twilight_boat"],
         "loop_steps": [
             {"t": 0.0, "flag": "1"},
             {"t": 3.4, "flag": "2"},
@@ -722,6 +726,166 @@ def render_scene_plate(out_png: Path, scene_name: str = "sleepless_chair"):
     return out_png
 
 
+def render_2d_scene_plate(out_png: Path, scene_name: str = "rooftop_golden_hour") -> np.ndarray:
+    """Renders warm painterly 2D atmospheric illustrations (old AEP aesthetic) for 2d_aep lyric reels."""
+    surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    ctx = cairo.Context(surface)
+
+    # Distinct warm painterly dusk / twilight sky palette
+    palettes = {
+        "rooftop_golden_hour": ((0.06, 0.04, 0.12), (0.38, 0.14, 0.22), (0.94, 0.56, 0.24), (1.0, 0.84, 0.48)),
+        "lakeside_twilight_boat": ((0.03, 0.06, 0.15), (0.14, 0.16, 0.34), (0.64, 0.28, 0.36), (0.98, 0.68, 0.44)),
+        "fairylight_balcony": ((0.05, 0.03, 0.10), (0.22, 0.10, 0.24), (0.76, 0.36, 0.28), (1.0, 0.80, 0.46)),
+        "monsoon_window_warmth": ((0.03, 0.07, 0.14), (0.10, 0.20, 0.30), (0.28, 0.44, 0.52), (0.98, 0.78, 0.50)),
+    }
+    c0, c1, c2, c3 = palettes.get(scene_name, palettes["rooftop_golden_hour"])
+
+    sky = cairo.LinearGradient(0, 0, 0, H)
+    sky.add_color_stop_rgb(0.0, *c0)
+    sky.add_color_stop_rgb(0.45, *c1)
+    sky.add_color_stop_rgb(0.78, *c2)
+    sky.add_color_stop_rgb(1.0, c0[0] * 0.6, c0[1] * 0.6, c0[2] * 0.6)
+    ctx.set_source(sky)
+    ctx.rectangle(0, 0, W, H)
+    ctx.fill()
+
+    # Soft painterly stars & twilight bokeh particles
+    rng = np.random.default_rng(abs(hash(scene_name)) % 10000)
+    for _ in range(55):
+        bx, by = rng.uniform(40, W - 40), rng.uniform(60, 1280)
+        br = rng.uniform(1.5, 4.2) if by < 650 else rng.uniform(4.0, 18.0)
+        ba = rng.uniform(0.12, 0.45) if br > 5 else rng.uniform(0.35, 0.85)
+        ctx.set_source_rgba(c3[0], c3[1], c3[2], ba)
+        ctx.arc(bx, by, br, 0, 2 * math.pi)
+        ctx.fill()
+
+    # Warm sun / moon glow orb behind focal horizon
+    orb_x, orb_y = W * 0.5, 1090.0
+    og = cairo.RadialGradient(orb_x, orb_y, 20, orb_x, orb_y, 440)
+    og.add_color_stop_rgba(0.0, 1.0, 0.94, 0.78, 0.92)
+    og.add_color_stop_rgba(0.28, c3[0], c3[1], c3[2], 0.55)
+    og.add_color_stop_rgba(0.65, c2[0], c2[1], c2[2], 0.20)
+    og.add_color_stop_rgba(1.0, 0.0, 0.0, 0.0, 0.0)
+    ctx.set_source(og)
+    ctx.arc(orb_x, orb_y, 440, 0, 2 * math.pi)
+    ctx.fill()
+    ctx.set_source_rgba(1.0, 0.95, 0.84, 0.92)
+    ctx.arc(orb_x, orb_y, 118, 0, 2 * math.pi)
+    ctx.fill()
+
+    # Scene-specific 2D foreground storytelling composition
+    if scene_name == "rooftop_golden_hour":
+        # Distant city ridge + foreground parapet ledge with lone acoustic silhouette
+        ctx.set_source_rgba(0.08, 0.04, 0.09, 0.85)
+        for bx in range(0, W, 88):
+            bh = rng.uniform(80, 220)
+            ctx.rectangle(bx, 1375 - bh, 82, bh + 40)
+            ctx.fill()
+        ctx.set_source_rgb(0.04, 0.02, 0.05)
+        ctx.rectangle(0, 1410, W, H - 1410)
+        ctx.fill()
+        # Silhouette sitting gazing at dusk
+        ctx.arc(orb_x - 36, 1235, 34, 0, 2 * math.pi)
+        ctx.fill()
+        ctx.move_to(orb_x - 86, 1280)
+        ctx.curve_to(orb_x - 76, 1345, orb_x - 70, 1410, orb_x - 70, 1415)
+        ctx.line_to(orb_x + 12, 1415)
+        ctx.curve_to(orb_x + 12, 1350, orb_x - 4, 1280, orb_x - 16, 1272)
+        ctx.close_path()
+        ctx.fill()
+
+    elif scene_name == "lakeside_twilight_boat":
+        # Reflective shimmer water + silhouette sailboat drifting
+        wg = cairo.LinearGradient(0, 1210, 0, H)
+        wg.add_color_stop_rgb(0.0, c2[0] * 0.5, c2[1] * 0.5, c2[2] * 0.65)
+        wg.add_color_stop_rgb(1.0, 0.02, 0.02, 0.06)
+        ctx.set_source(wg)
+        ctx.rectangle(0, 1210, W, H - 1210)
+        ctx.fill()
+        for ry in range(1225, 1680, 18):
+            rw = max(24, 240 - abs(ry - 1260) * 0.5)
+            ctx.set_source_rgba(1.0, 0.82, 0.56, 0.24)
+            ctx.rectangle(orb_x - rw * 0.5 + rng.uniform(-16, 16), ry, rw, 3)
+            ctx.fill()
+        ctx.set_source_rgb(0.02, 0.02, 0.04)
+        ctx.move_to(orb_x - 140, 1315)
+        ctx.line_to(orb_x + 140, 1315)
+        ctx.line_to(orb_x + 95, 1365)
+        ctx.line_to(orb_x - 95, 1365)
+        ctx.close_path()
+        ctx.fill()
+        ctx.arc(orb_x - 24, 1245, 24, 0, 2 * math.pi)
+        ctx.fill()
+        ctx.rectangle(orb_x - 42, 1272, 36, 46)
+        ctx.fill()
+
+    elif scene_name == "fairylight_balcony":
+        # String of warm fairy lights arching above railing + couple/silhouette
+        ctx.set_source_rgb(0.03, 0.02, 0.05)
+        ctx.rectangle(0, 1430, W, H - 1430)
+        ctx.fill()
+        ctx.set_source_rgba(0.18, 0.12, 0.22, 0.85)
+        ctx.set_line_width(4.0)
+        ctx.move_to(0, 810)
+        ctx.curve_to(W * 0.35, 920, W * 0.65, 920, W, 810)
+        ctx.stroke()
+        for t_s in np.linspace(0.06, 0.94, 14):
+            fx = W * t_s
+            fy = 810 + 82 * math.sin(math.pi * t_s)
+            fg = cairo.RadialGradient(fx, fy, 2, fx, fy, 34)
+            fg.add_color_stop_rgba(0.0, 1.0, 0.94, 0.72, 0.95)
+            fg.add_color_stop_rgba(1.0, 1.0, 0.64, 0.24, 0.0)
+            ctx.set_source(fg)
+            ctx.arc(fx, fy, 34, 0, 2 * math.pi)
+            ctx.fill()
+        ctx.set_source_rgb(0.02, 0.015, 0.04)
+        ctx.arc(orb_x, 1255, 34, 0, 2 * math.pi)
+        ctx.fill()
+        ctx.move_to(orb_x - 46, 1300)
+        ctx.line_to(orb_x + 46, 1300)
+        ctx.line_to(orb_x + 34, 1430)
+        ctx.line_to(orb_x - 34, 1430)
+        ctx.close_path()
+        ctx.fill()
+
+    else:  # monsoon_window_warmth
+        # Soft painted arched window frame with rain streaks & warm candlelight sill
+        ctx.set_source_rgba(0.75, 0.86, 0.96, 0.16)
+        ctx.set_line_width(2.0)
+        for _ in range(90):
+            rx, ry = rng.uniform(140, W - 140), rng.uniform(650, 1450)
+            ctx.move_to(rx, ry)
+            ctx.line_to(rx - 14, ry + rng.uniform(35, 75))
+            ctx.stroke()
+        ctx.set_source_rgba(0.02, 0.03, 0.06, 0.94)
+        ctx.rectangle(0, 1450, W, H - 1450)
+        ctx.fill()
+        ctx.set_source_rgba(c3[0], c3[1], c3[2], 0.82)
+        ctx.set_line_width(4.0)
+        ctx.move_to(140, 1450)
+        ctx.line_to(140, 880)
+        ctx.curve_to(140, 620, W - 140, 620, W - 140, 880)
+        ctx.line_to(W - 140, 1450)
+        ctx.stroke()
+
+    surface.write_to_png(str(out_png))
+    buf = np.frombuffer(surface.get_data(), dtype=np.uint8).reshape((H, W, 4)).copy()
+    return cv2.cvtColor(buf, cv2.COLOR_BGRA2RGB)
+
+
+def sample_2d_ken_burns(img_rgb: np.ndarray, t_rel: float, span: float, dir_sign: int = 1) -> np.ndarray:
+    """Smooth sub-pixel 2D Ken Burns camera pan + zoom without 3D mesh warping."""
+    p = clamp(t_rel / max(0.5, span), 0.0, 1.0)
+    scale = 1.0 + 0.075 * arrive_ease(p)
+    crop_w, crop_h = int(W / scale), int(H / scale)
+    dx = int((W - crop_w) * (0.5 + 0.25 * dir_sign * (p - 0.5)))
+    dy = int((H - crop_h) * (0.5 - 0.15 * (p - 0.5)))
+    dx = max(0, min(W - crop_w, dx))
+    dy = max(0, min(H - crop_h, dy))
+    crop = img_rgb[dy:dy + crop_h, dx:dx + crop_w]
+    return cv2.resize(crop, (W, H), interpolation=cv2.INTER_LINEAR)
+
+
 # ---------- Video Loop Sampling & HUD/Lyric Compositing ----------
 def read_clip_frames(mp4_path: Path) -> list[np.ndarray]:
     cap = cv2.VideoCapture(str(mp4_path))
@@ -746,9 +910,12 @@ def sample_pingpong(frames: list[np.ndarray], idx: int) -> np.ndarray:
     return frames[pos]
 
 
-def render_lyric_overlay(base_rgb: np.ndarray, t: float, dur: float, track: dict, fonts: dict) -> np.ndarray:
+def render_lyric_overlay(base_rgb: np.ndarray, t: float, dur: float, track: dict, fonts: dict, theme: str = "3d_crimson") -> np.ndarray:
     overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
+    is_2d = theme == "2d_amber"
+    accent_rgb = (255, 198, 108) if is_2d else (242, 34, 42)
+    border_rgb = (255, 206, 128) if is_2d else (235, 38, 46)
 
     # Active lyric beat
     for beat in track["beats"]:
@@ -812,8 +979,8 @@ def render_lyric_overlay(base_rgb: np.ndarray, t: float, dur: float, track: dict
             draw.rounded_rectangle(
                 [(px - 20, py - 16), (px + tot_w + 20, py + max_h + 22)],
                 radius=24,
-                fill=(14, 14, 18, int(224 * vis)),
-                outline=(235, 38, 46, int(125 * vis)),
+                fill=(18, 14, 16, int(205 * vis)) if is_2d else (14, 14, 18, int(224 * vis)),
+                outline=(border_rgb[0], border_rgb[1], border_rgb[2], int(135 * vis)),
                 width=2,
             )
             cur_x = px
@@ -848,7 +1015,7 @@ def render_lyric_overlay(base_rgb: np.ndarray, t: float, dur: float, track: dict
                 pad = 72
                 tmp = Image.new("RGBA", (iw + pad * 2, ih + pad * 2), (0, 0, 0, 0))
                 td = ImageDraw.Draw(tmp)
-                col = (242, 34, 42, int(252 * imp_vis)) if "crimson" in style else (252, 246, 240, int(252 * imp_vis))
+                col = (accent_rgb[0], accent_rgb[1], accent_rgb[2], int(252 * imp_vis)) if "crimson" in style else (252, 246, 240, int(252 * imp_vis))
                 td.text((pad, pad), imp_txt, font=ifnt, fill=col)
                 nw, nh = max(2, int(tmp.width * sc)), max(2, int(tmp.height * sc))
                 scaled = tmp.resize((nw, nh), Image.Resampling.LANCZOS)
@@ -867,7 +1034,7 @@ def render_lyric_overlay(base_rgb: np.ndarray, t: float, dur: float, track: dict
                 if style == "crimson_mirror":
                     ex_bb = td.textbbox((pad, pad), imp_txt, font=ifnt)
                     line_y = int(iy + ex_bb[3] * sc + 14)
-                    draw.line([(W * 0.20, line_y), (W * 0.80, line_y)], fill=(235, 42, 48, int(115 * imp_vis)), width=2)
+                    draw.line([(W * 0.20, line_y), (W * 0.80, line_y)], fill=(border_rgb[0], border_rgb[1], border_rgb[2], int(115 * imp_vis)), width=2)
                     ref_c = tmp.crop((0, ex_bb[1], tmp.width, ex_bb[3])).transpose(Image.Transpose.FLIP_TOP_BOTTOM)
                     rw = max(2, int(ref_c.width * sc))
                     rh = max(2, int(ref_c.height * sc * 0.72))
@@ -884,13 +1051,16 @@ def render_lyric_overlay(base_rgb: np.ndarray, t: float, dur: float, track: dict
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
-def produce_track(track_key: str, force: bool = False) -> Path | None:
+def produce_track(track_key: str, force: bool = False, style: str = "auto") -> Path | None:
     track = LYRIC_CATALOG[track_key]
     if not force:
         is_dup, reason = duplicate_guard.is_duplicate_song(track["song_title"], track["artist"])
         if is_dup:
             print(f"Skipping duplicate track {track['song_title']}: {reason}")
             return None
+
+    mode = track.get("render_mode", "3d_dual") if style == "auto" else style
+    is_2d = mode == "2d_aep"
 
     proj_dir = REPO_ROOT / "projects" / "series-dhh-lyric-videos" / track["slug"]
     audio_dir = proj_dir / "audio"
@@ -903,68 +1073,88 @@ def produce_track(track_key: str, force: bool = False) -> Path | None:
     # 1. Audio + SFX Weight
     raw_wav = audio_dir / "clip_raw.wav"
     master_wav = audio_dir / "master.wav"
-    print(f"[1/5] Preparing weighted audio for {track['song_title']}...")
+    print(f"[1/5] Preparing weighted audio for {track['song_title']} ({mode})...")
     download_and_trim_audio(track["youtube_id"], track["start_sec"], track["duration"], raw_wav)
     build_weighted_audio(raw_wav, master_wav, track["sfx_cues"])
 
-    # 2. Render 3 Distinct Scene Plates + Engine B Neural Depth Extraction & Parallax Passes
-    scene_list = track.get("scenes", ["sleepless_chair", "cracked_clock", "diverging_roads"])
-    print(f"[2/5] Rendering 3 distinct scenes ({', '.join(scene_list)}) via Engine B...")
+    # 2 & 3. Visual Pass (2D AEP Painted Cinema vs 3D Dual-Engine WebGL + Parallax)
+    scene_list = track.get(
+        "scenes",
+        ["rooftop_golden_hour", "lakeside_twilight_boat", "fairylight_balcony"]
+        if is_2d
+        else ["sleepless_chair", "cracked_clock", "diverging_roads"],
+    )
     p1_png, d1_png = work_dir / "s1.png", work_dir / "d1.png"
     p2_png, p3_png = work_dir / "s2.png", work_dir / "s3.png"
     par2_mp4, par3_mp4 = work_dir / "par_s2.mp4", work_dir / "par_s3.mp4"
-
-    render_scene_plate(p1_png, scene_list[0])
-    studio.extract_depth(p1_png, d1_png)
-
-    render_scene_plate(p2_png, scene_list[1])
-    studio.render_parallax_clip(p2_png, par2_mp4, motion_type="orbit_dolly", duration=3.5, fps=track["fps"], bokeh_strength=0.30)
-
-    render_scene_plate(p3_png, scene_list[2])
-    studio.render_parallax_clip(p3_png, par3_mp4, motion_type="dolly_in", duration=3.5, fps=track["fps"], bokeh_strength=0.35)
-
-    # 3. Engine A + Engine B Fusion on Scene 1 (Three.js 3D Stage + Displaced 3D Depth Mesh)
-    print("[3/5] Running Engine A (Three.js WebGL 3D Stage + Depth Mesh Fusion on Scene 1)...")
     vfx1_mp4 = work_dir / "vfx_s1.mp4"
-    studio.render_vfx_scene({
-        "bg": str(p1_png.relative_to(REPO_ROOT)),
-        "depth": str(d1_png.relative_to(REPO_ROOT)),
-        "depthScale": 1.65,
-        "depthBias": -0.65,
-        "bgEmissive": 0.62,
-        "meshSegX": 84,
-        "meshSegY": 150,
-        "shadowMap": False,
-        "bgColor": 0x040406,
-        "fogColor": 0x060204,
-        "fogDensity": 0.04,
-        "cameraStart": [0, 1.45, 5.2],
-        "lookAt": [0, 1.35, 0],
-        "cameraMode": "orbit_dolly",
-        "cameraStrength": 0.72,
-        "particles": True,
-        "particleCount": 140,
-        "particleColor": 0xFF9C7A,
-        "dopamineStage": {
-            "accentColor": track.get("accent_hex", 0xE8222A),
-            "spotPulse": True,
-            "spotIntensity": 28.0,
-            "orbPos": [0, 4.15, -1.2],
-            "orbRadius": 0.28,
-            "ringRadius": 0.44,
-        },
-        "duration": 2.5,
-        "fps": track["fps"],
-        "width": W,
-        "height": H,
-        "output": str(vfx1_mp4.relative_to(REPO_ROOT)),
-    })
 
-    # 4. Composite Multi-Scene Dual-Engine 3D Cuts + Upper-Only Kinetic Lyrics + Bloom + Grain
+    if is_2d:
+        print(f"[2/5] Rendering 3 painterly 2D AEP scenes ({', '.join(scene_list)})...")
+        graded_plates = []
+        for p_out, s_name in zip((p1_png, p2_png, p3_png), scene_list):
+            plate_rgb = render_2d_scene_plate(p_out, s_name)
+            bgr = cv2.cvtColor(plate_rgb, cv2.COLOR_RGB2BGR)
+            bgr = aep_cinema_engine.apply_deep_glow(bgr, threshold=185, bloom_factor=0.55)
+            bgr = aep_cinema_engine.apply_cinema_grade(bgr, lift=10, contrast=1.08)
+            graded_plates.append(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))
+        s1_plate, s2_plate, s3_plate = graded_plates
+        prism_flare_rgb = cv2.cvtColor(
+            aep_cinema_engine.generate_rainbow_prism_flare(W, H, intensity=0.28, blur_radius=35),
+            cv2.COLOR_BGR2RGB,
+        )
+        print("[3/5] 2D AEP Cinema optical stack ready (Deep Glow + Prism Flare + S-Curve)...")
+    else:
+        print(f"[2/5] Rendering 3 distinct 3D scenes ({', '.join(scene_list)}) via Engine B...")
+        render_scene_plate(p1_png, scene_list[0])
+        studio.extract_depth(p1_png, d1_png)
+
+        render_scene_plate(p2_png, scene_list[1])
+        studio.render_parallax_clip(p2_png, par2_mp4, motion_type="orbit_dolly", duration=3.5, fps=track["fps"], bokeh_strength=0.30)
+
+        render_scene_plate(p3_png, scene_list[2])
+        studio.render_parallax_clip(p3_png, par3_mp4, motion_type="dolly_in", duration=3.5, fps=track["fps"], bokeh_strength=0.35)
+
+        print("[3/5] Running Engine A (Three.js WebGL 3D Stage + Depth Mesh Fusion on Scene 1)...")
+        studio.render_vfx_scene({
+            "bg": str(p1_png.relative_to(REPO_ROOT)),
+            "depth": str(d1_png.relative_to(REPO_ROOT)),
+            "depthScale": 1.65,
+            "depthBias": -0.65,
+            "bgEmissive": 0.62,
+            "meshSegX": 84,
+            "meshSegY": 150,
+            "shadowMap": False,
+            "bgColor": 0x040406,
+            "fogColor": 0x060204,
+            "fogDensity": 0.04,
+            "cameraStart": [0, 1.45, 5.2],
+            "lookAt": [0, 1.35, 0],
+            "cameraMode": "orbit_dolly",
+            "cameraStrength": 0.72,
+            "particles": True,
+            "particleCount": 140,
+            "particleColor": 0xFF9C7A,
+            "dopamineStage": {
+                "accentColor": track.get("accent_hex", 0xE8222A),
+                "spotPulse": True,
+                "spotIntensity": 28.0,
+                "orbPos": [0, 4.15, -1.2],
+                "orbRadius": 0.28,
+                "ringRadius": 0.44,
+            },
+            "duration": 2.5,
+            "fps": track["fps"],
+            "width": W,
+            "height": H,
+            "output": str(vfx1_mp4.relative_to(REPO_ROOT)),
+        })
+        s1_frames = read_clip_frames(vfx1_mp4)
+        s2_frames = read_clip_frames(par2_mp4)
+        s3_frames = read_clip_frames(par3_mp4)
+
+    # 4. Composite Multi-Scene Cuts + Upper-Only Kinetic Lyrics + Optical Finish -> MP4
     print("[4/5] Compositing 3-scene cuts + upper-only lyrics -> MP4...")
-    s1_frames = read_clip_frames(vfx1_mp4)
-    s2_frames = read_clip_frames(par2_mp4)
-    s3_frames = read_clip_frames(par3_mp4)
 
     fonts = {
         "serif_sm": ImageFont.truetype(str(REPO_ROOT / "assets/fonts/PlayfairDisplay-Italic.ttf"), 50),
@@ -1001,35 +1191,54 @@ def produce_track(track_key: str, force: bool = False) -> Path | None:
     proc = subprocess.Popen(ff_cmd, stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
     grain_rng = np.random.default_rng(2026)
 
+    overlay_theme = "2d_amber" if is_2d else "3d_crimson"
     for idx in range(total_frames):
         t = idx / fps
         pulse = float(beat_env[idx])
-        if t < cut1_t:
-            base = sample_pingpong(s1_frames, idx).copy()
-        elif t < cut2_t:
-            base = sample_pingpong(s2_frames, idx).copy()
+        if is_2d:
+            if t < cut1_t:
+                base = sample_2d_ken_burns(s1_plate, t, cut1_t, 1)
+            elif t < cut2_t:
+                base = sample_2d_ken_burns(s2_plate, t - cut1_t, cut2_t - cut1_t, -1)
+            else:
+                base = sample_2d_ken_burns(s3_plate, t - cut2_t, dur - cut2_t, 1)
+            base_f = base.astype(np.float32) * (1.0 + max(0.0, pulse - 0.35) * 0.08)
+            base_f += prism_flare_rgb * (0.65 + 0.35 * math.sin(t * 0.9))
+            comp = render_lyric_overlay(np.clip(base_f, 0, 255).astype(np.uint8), t, dur, track, fonts, theme=overlay_theme)
+            fin = comp.astype(np.float32)
+            if t < 0.30:
+                fin *= arrive_ease(t / 0.30)
+            elif t > dur - 0.45:
+                fin *= (1.0 - leave_ease((t - (dur - 0.45)) / 0.45))
+            noise = grain_rng.integers(-3, 4, size=(H, W, 1), dtype=np.int16)
+            frame_u8 = np.clip(fin.astype(np.int16) + noise, 0, 255).astype(np.uint8)
         else:
-            base = sample_pingpong(s3_frames, idx).copy()
+            if t < cut1_t:
+                base = sample_pingpong(s1_frames, idx).copy()
+            elif t < cut2_t:
+                base = sample_pingpong(s2_frames, idx).copy()
+            else:
+                base = sample_pingpong(s3_frames, idx).copy()
 
-        # Beat pulse subtle exposure lift
-        if pulse > 0.35:
-            base = np.clip(base.astype(np.float32) * (1.0 + 0.12 * (pulse - 0.35)), 0, 255).astype(np.uint8)
+            # Beat pulse subtle exposure lift
+            if pulse > 0.35:
+                base = np.clip(base.astype(np.float32) * (1.0 + 0.12 * (pulse - 0.35)), 0, 255).astype(np.uint8)
 
-        comp = render_lyric_overlay(base, t, dur, track, fonts)
+            comp = render_lyric_overlay(base, t, dur, track, fonts, theme=overlay_theme)
 
-        # Half-res specular bloom
-        small = cv2.resize(comp, (W // 2, H // 2), interpolation=cv2.INTER_AREA).astype(np.float32)
-        bright = np.maximum(0.0, small - 95.0) / 160.0
-        bloom = cv2.resize(cv2.GaussianBlur(bright, (0, 0), sigmaX=9.0, sigmaY=9.0) * 88.0, (W, H), interpolation=cv2.INTER_LINEAR)
-        fin = comp.astype(np.float32) + bloom
+            # Half-res specular bloom
+            small = cv2.resize(comp, (W // 2, H // 2), interpolation=cv2.INTER_AREA).astype(np.float32)
+            bright = np.maximum(0.0, small - 95.0) / 160.0
+            bloom = cv2.resize(cv2.GaussianBlur(bright, (0, 0), sigmaX=9.0, sigmaY=9.0) * 88.0, (W, H), interpolation=cv2.INTER_LINEAR)
+            fin = comp.astype(np.float32) + bloom
 
-        if t < 0.30:
-            fin *= arrive_ease(t / 0.30)
-        elif t > dur - 0.45:
-            fin *= (1.0 - leave_ease((t - (dur - 0.45)) / 0.45))
+            if t < 0.30:
+                fin *= arrive_ease(t / 0.30)
+            elif t > dur - 0.45:
+                fin *= (1.0 - leave_ease((t - (dur - 0.45)) / 0.45))
 
-        noise = grain_rng.integers(-3, 4, size=(H, W, 1), dtype=np.int16)
-        frame_u8 = np.clip(fin.astype(np.int16) + noise, 0, 255).astype(np.uint8)
+            noise = grain_rng.integers(-3, 4, size=(H, W, 1), dtype=np.int16)
+            frame_u8 = np.clip(fin.astype(np.int16) + noise, 0, 255).astype(np.uint8)
 
         if idx == cover_idx:
             Image.fromarray(frame_u8).save(cover_jpg, quality=94)
@@ -1074,7 +1283,8 @@ def produce_track(track_key: str, force: bool = False) -> Path | None:
     q_file = queue_dir / f"{today}_{existing_idx:02d}_{track['slug'].replace('-', '_')}.json"
     q_payload = {
         "title": track["title"],
-        "slot_type": "ai_lyric",
+        "slot_type": "ai_2d_lyric" if is_2d else "ai_3d_lyric",
+        "render_style": mode,
         "song_title": track["song_title"],
         "artist": track["artist"],
         "video_path": str(out_mp4.relative_to(REPO_ROOT)),
@@ -1093,11 +1303,12 @@ def main():
     parser.add_argument("--song", choices=list(LYRIC_CATALOG.keys()), help="Specific catalog song key")
     parser.add_argument("--auto-daily", type=int, default=0, help="Generate up to N non-duplicate lyric reels")
     parser.add_argument("--top-up", type=int, default=0, help="Ensure projects/queue/ holds at least N lyric reels")
+    parser.add_argument("--style", choices=["auto", "2d_aep", "3d_dual"], default="auto", help="Visual engine style (2d_aep old cinema vs 3d_dual)")
     parser.add_argument("--force", action="store_true", help="Allow regenerating even if song exists in duplicate registry")
     args = parser.parse_args()
 
     if args.song:
-        produce_track(args.song, force=args.force)
+        produce_track(args.song, force=args.force, style=args.style)
         return
 
     queue_dir = REPO_ROOT / "projects" / "queue"
@@ -1127,7 +1338,7 @@ def main():
             break
         if trk["slug"].replace("-", "_") in queued_slugs and not args.force:
             continue
-        q = produce_track(key, force=args.force)
+        q = produce_track(key, force=args.force, style=args.style)
         if q:
             done += 1
     print(f"Batch complete: produced {done}/{target} Dual-Engine lyric reels.")

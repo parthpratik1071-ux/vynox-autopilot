@@ -173,25 +173,32 @@ def dispatch_next(force=False, fast_exact=False):
 
     cl = client_or_err
 
-    # Classify queued items by lane: user_upload (18:30 exact) vs ai_lyric (13:05, 20:30, 22:15)
+    # Classify queued items by lane: user_upload (18:30 exact) vs ai_2d_lyric (old 2D AEP) vs ai_3d_lyric (3D Dual-Engine)
     user_queue = []
+    ai_2d_queue = []
+    ai_3d_queue = []
     ai_queue = []
     for qf in queue_files:
         try:
             qd = json.loads(qf.read_text(encoding="utf-8"))
         except Exception:
             qd = {}
-        if qd.get("slot_type") == "user_upload":
+        st = qd.get("slot_type", "ai_3d_lyric")
+        if st == "user_upload":
             user_queue.append(qf)
         else:
             ai_queue.append(qf)
+            if st == "ai_2d_lyric" or qd.get("render_style") == "2d_aep":
+                ai_2d_queue.append(qf)
+            else:
+                ai_3d_queue.append(qf)
 
     active_slot_idx = None
     active_slot_type = "user_upload" if (force and user_queue) else "ai_lyric"
+    today_posts = []
 
     if not force:
         # Check valid posts published today (ignoring deleted posts)
-        today_posts = []
         for p in ARCHIVE_DIR.glob(f"{today_str}*.json"):
             try:
                 with open(p, "r") as f:
@@ -201,17 +208,17 @@ def dispatch_next(force=False, fast_exact=False):
             except Exception:
                 pass
 
-        # 4 Daily Safe Spaced Slots (>= 105m apart):
-        #   Slot 1 (13:05 IST): AI Lyric #1 (12:45 - 14:15)
-        #   Slot 2 (18:30 IST EXACT): User's Own Video (18:28 - 19:20)
-        #   Slot 3 (20:30 IST): AI Lyric #2 (20:15 - 21:30)
-        #   Slot 4 (22:15 IST): AI Lyric #3 (21:45 - 23:30)
+        # 4 Daily Safe Spaced Slots (>= 105m apart) mixing 2D + 3D + User 18:30 Exact:
+        #   Slot 1 (13:05 IST): Old 2D AEP Lyric (fallback 3D)
+        #   Slot 2 (18:30 IST EXACT): User's Own Video ONLY
+        #   Slot 3 (20:30 IST): 3D Dual-Engine Lyric (fallback 2D)
+        #   Slot 4 (22:15 IST): Balanced 2D/3D AI Lyric (auto-balances today's mix)
         mins_now = now.hour * 60 + now.minute
         slots = [
-            (12 * 60 + 45, 14 * 60 + 15, "Afternoon Scroll Break (AI #1)", "ai_lyric"),
+            (12 * 60 + 45, 14 * 60 + 15, "Afternoon Scroll Break (2D Lyric #1)", "ai_lyric"),
             (18 * 60 + 28, 19 * 60 + 20, "Your Evening Prime Drop (6:30 PM Exact)", "user_upload"),
-            (20 * 60 + 15, 21 * 60 + 30, "Night Prime Scroll (AI #2)", "ai_lyric"),
-            (21 * 60 + 45, 23 * 60 + 30, "Late-Night Peak (AI #3)", "ai_lyric"),
+            (20 * 60 + 15, 21 * 60 + 30, "Night Prime Scroll (3D Lyric #2)", "ai_lyric"),
+            (21 * 60 + 45, 23 * 60 + 30, "Late-Night Peak (2D/3D Lyric #3)", "ai_lyric"),
         ]
         active_slot = None
         for idx, (s_start, s_end, s_name, s_type) in enumerate(slots):
@@ -282,7 +289,23 @@ def dispatch_next(force=False, fast_exact=False):
         except Exception as e:
             pass
 
-    next_file = user_queue[0] if active_slot_type == "user_upload" and user_queue else (ai_queue[0] if ai_queue else queue_files[0])
+    if active_slot_type == "user_upload" and user_queue:
+        next_file = user_queue[0]
+    elif active_slot_idx == 1:
+        next_file = ai_2d_queue[0] if ai_2d_queue else (ai_queue[0] if ai_queue else queue_files[0])
+    elif active_slot_idx == 3:
+        next_file = ai_3d_queue[0] if ai_3d_queue else (ai_queue[0] if ai_queue else queue_files[0])
+    elif active_slot_idx == 4:
+        c2d = sum(1 for p in today_posts if p.get("slot_type") == "ai_2d_lyric" or p.get("render_style") == "2d_aep")
+        c3d = sum(1 for p in today_posts if p.get("slot_type") in ("ai_3d_lyric", "ai_lyric") or p.get("render_style") == "3d_dual")
+        if c2d < c3d and ai_2d_queue:
+            next_file = ai_2d_queue[0]
+        elif ai_3d_queue:
+            next_file = ai_3d_queue[0]
+        else:
+            next_file = ai_queue[0] if ai_queue else queue_files[0]
+    else:
+        next_file = ai_queue[0] if ai_queue else queue_files[0]
     log(f"📦 Processing queue item ({active_slot_type}): {next_file.name}")
 
     with open(next_file, "r") as f:
