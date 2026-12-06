@@ -873,6 +873,29 @@ def render_2d_scene_plate(out_png: Path, scene_name: str = "rooftop_golden_hour"
     return cv2.cvtColor(buf, cv2.COLOR_BGRA2RGB)
 
 
+def load_or_render_2d_plate(proj_dir: Path, out_png: Path, scene_name: str, scene_idx: int) -> np.ndarray:
+    """Loads illustrated 9:16 2D anime sunset artwork from scenes/scene_{idx}.* when present, else falls back to Cairo plate."""
+    for ext in (".jpg", ".jpeg", ".png"):
+        cand = proj_dir / "scenes" / f"scene_{scene_idx}{ext}"
+        if cand.exists():
+            bgr = cv2.imread(str(cand))
+            if bgr is not None:
+                h0, w0 = bgr.shape[:2]
+                target_ar = W / H
+                cur_ar = w0 / h0
+                if cur_ar > target_ar:
+                    nw = int(h0 * target_ar)
+                    x0 = (w0 - nw) // 2
+                    bgr = bgr[:, x0:x0 + nw]
+                elif cur_ar < target_ar:
+                    nh = int(w0 / target_ar)
+                    y0 = (h0 - nh) // 2
+                    bgr = bgr[y0:y0 + nh, :]
+                resized = cv2.resize(bgr, (W, H), interpolation=cv2.INTER_LANCZOS4)
+                return cv2.cvtColor(resized, cv2.COLOR_BGR2RGB)
+    return render_2d_scene_plate(out_png, scene_name)
+
+
 def sample_2d_ken_burns(img_rgb: np.ndarray, t_rel: float, span: float, dir_sign: int = 1) -> np.ndarray:
     """Smooth sub-pixel 2D Ken Burns camera pan + zoom without 3D mesh warping."""
     p = clamp(t_rel / max(0.5, span), 0.0, 1.0)
@@ -936,7 +959,17 @@ def render_lyric_overlay(base_rgb: np.ndarray, t: float, dur: float, track: dict
             sw = sbb[2] - sbb[0]
             dy = int((1.0 - enter_p) * 20)
             setup_y = (256 if mode == "capsule" else 275) + dy
-            draw.text(((W - sw) // 2, setup_y), setup_txt, font=sf, fill=(244, 236, 228, int(235 * vis)))
+            if is_2d:
+                draw.text(
+                    ((W - sw) // 2, setup_y),
+                    setup_txt,
+                    font=sf,
+                    fill=(255, 252, 246, int(248 * vis)),
+                    stroke_width=3,
+                    stroke_fill=(24, 12, 18, int(218 * vis)),
+                )
+            else:
+                draw.text(((W - sw) // 2, setup_y), setup_txt, font=sf, fill=(244, 236, 228, int(235 * vis)))
 
         if mode == "capsule":
             # UPPER-ONLY centered active word-highlight capsule with symmetrical padding & max-width guard
@@ -1016,7 +1049,10 @@ def render_lyric_overlay(base_rgb: np.ndarray, t: float, dur: float, track: dict
                 tmp = Image.new("RGBA", (iw + pad * 2, ih + pad * 2), (0, 0, 0, 0))
                 td = ImageDraw.Draw(tmp)
                 col = (accent_rgb[0], accent_rgb[1], accent_rgb[2], int(252 * imp_vis)) if "crimson" in style else (252, 246, 240, int(252 * imp_vis))
-                td.text((pad, pad), imp_txt, font=ifnt, fill=col)
+                if is_2d:
+                    td.text((pad, pad), imp_txt, font=ifnt, fill=col, stroke_width=4, stroke_fill=(24, 12, 18, int(228 * imp_vis)))
+                else:
+                    td.text((pad, pad), imp_txt, font=ifnt, fill=col)
                 nw, nh = max(2, int(tmp.width * sc)), max(2, int(tmp.height * sc))
                 scaled = tmp.resize((nw, nh), Image.Resampling.LANCZOS)
                 ix = (W - nw) // 2
@@ -1090,13 +1126,13 @@ def produce_track(track_key: str, force: bool = False, style: str = "auto") -> P
     vfx1_mp4 = work_dir / "vfx_s1.mp4"
 
     if is_2d:
-        print(f"[2/5] Rendering 3 painterly 2D AEP scenes ({', '.join(scene_list)})...")
+        print(f"[2/5] Loading/rendering 3 painterly 2D sunset scenes ({', '.join(scene_list)})...")
         graded_plates = []
-        for p_out, s_name in zip((p1_png, p2_png, p3_png), scene_list):
-            plate_rgb = render_2d_scene_plate(p_out, s_name)
+        for s_idx, (p_out, s_name) in enumerate(zip((p1_png, p2_png, p3_png), scene_list), start=1):
+            plate_rgb = load_or_render_2d_plate(proj_dir, p_out, s_name, s_idx)
             bgr = cv2.cvtColor(plate_rgb, cv2.COLOR_RGB2BGR)
-            bgr = aep_cinema_engine.apply_deep_glow(bgr, threshold=185, bloom_factor=0.55)
-            bgr = aep_cinema_engine.apply_cinema_grade(bgr, lift=10, contrast=1.08)
+            bgr = aep_cinema_engine.apply_deep_glow(bgr, threshold=185, bloom_factor=0.52)
+            bgr = aep_cinema_engine.apply_cinema_grade(bgr, lift=8, contrast=1.08)
             graded_plates.append(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB))
         s1_plate, s2_plate, s3_plate = graded_plates
         prism_flare_rgb = cv2.cvtColor(
