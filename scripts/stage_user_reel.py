@@ -55,7 +55,7 @@ def _probe_video(path: Path) -> dict:
     return json.loads(res.stdout)
 
 
-def stage_video_file(src_video: Path, caption_override: str = "", title_override: str = "") -> Path:
+def stage_video_file(src_video: Path, caption_override: str = "", title_override: str = "", cover_override: Path | None = None) -> Path:
     """Normalizes a user video file and creates a `user_upload` queue entry."""
     if not src_video.exists():
         raise FileNotFoundError(f"User video not found: {src_video}")
@@ -119,11 +119,16 @@ def stage_video_file(src_video: Path, caption_override: str = "", title_override
             capture_output=True,
         )
 
-    # Check matching sidecar cover (.jpg/.png) or extract clean frame at 20% duration
-    sidecar_cover = next(
+    # Check explicit cover, matching sidecar cover, or generic dropbox cover image
+    sidecar_cover = cover_override if (cover_override and cover_override.exists()) else next(
         (src_video.with_suffix(ext) for ext in (".jpg", ".jpeg", ".png") if src_video.with_suffix(ext).exists()),
         None,
     )
+    if not sidecar_cover:
+        sidecar_cover = next(
+            (UPLOADS_DIR / n for n in ("cover image.jpg", "cover image.png", "cover.jpg", "cover.png", "thumbnail.jpg") if (UPLOADS_DIR / n).exists()),
+            None,
+        )
     if sidecar_cover:
         shutil.copy2(sidecar_cover, staged_cover)
     else:
@@ -160,14 +165,14 @@ def stage_video_file(src_video: Path, caption_override: str = "", title_override
     }
     q_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")
 
-    # Archive original source out of dropbox root so it isn't re-staged next run
+    # Archive original source files out of dropbox root so they aren't re-staged next run
     if src_video.parent.resolve() == UPLOADS_DIR.resolve():
         dest = PROCESSED_DIR / f"{today}_{stamp}_{src_video.name}"
         shutil.move(str(src_video), str(dest))
         if txt_sidecar.exists():
             shutil.move(str(txt_sidecar), str(PROCESSED_DIR / f"{today}_{stamp}_{txt_sidecar.name}"))
-        if sidecar_cover:
-            shutil.move(str(sidecar_cover), str(PROCESSED_DIR / f"{today}_{stamp}_{sidecar_cover.name}"))
+    if sidecar_cover and sidecar_cover.exists() and sidecar_cover.parent.resolve() == UPLOADS_DIR.resolve():
+        shutil.move(str(sidecar_cover), str(PROCESSED_DIR / f"{today}_{stamp}_{sidecar_cover.name}"))
 
     size_mb = staged_mp4.stat().st_size / (1024 * 1024)
     if size_mb > 95:
@@ -197,11 +202,18 @@ def main():
     parser.add_argument("video", nargs="?", help="Optional explicit path to a video file to copy & stage")
     parser.add_argument("--caption", default="", help="Optional Instagram caption")
     parser.add_argument("--title", default="", help="Optional display title")
+    parser.add_argument("--cover", default="", help="Optional explicit cover image path (.jpg/.png)")
     parser.add_argument("--scan", action="store_true", help="Scan projects/user_uploads/ for dropped files")
     args = parser.parse_args()
 
     if args.video:
-        stage_video_file(Path(args.video).expanduser().resolve(), caption_override=args.caption, title_override=args.title)
+        c_path = Path(args.cover).expanduser().resolve() if args.cover else None
+        stage_video_file(
+            Path(args.video).expanduser().resolve(),
+            caption_override=args.caption,
+            title_override=args.title,
+            cover_override=c_path,
+        )
     else:
         found = scan_and_stage_all()
         if not found:
