@@ -2,13 +2,13 @@ name: Vynox Reels Booster
 
 on:
   schedule:
-    # Optimized for 4/day IST slots (after 13:05, 18:30, and 22:15 reels):
+    # Optimized for 3/day IST slots (13:05, 20:30, 22:15):
     # 08:45 UTC = 14:15 IST (boosts Slot 1)
-    # 14:00 UTC = 19:30 IST (boosts 18:30 User Reel +1 hr)
-    # 17:30 UTC = 23:00 IST (boosts evening AI reels)
+    # 15:45 UTC = 21:15 IST (boosts Slot 2)
+    # 17:45 UTC = 23:15 IST (boosts Slot 3)
     - cron: '45 8 * * *'
-    - cron: '0 14 * * *'
-    - cron: '30 17 * * *'
+    - cron: '45 15 * * *'
+    - cron: '45 17 * * *'
   workflow_dispatch:
     inputs:
       dry_run:

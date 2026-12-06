@@ -208,17 +208,15 @@ def dispatch_next(force=False, fast_exact=False):
             except Exception:
                 pass
 
-        # 4 Daily Safe Spaced Slots (>= 60m cooldown enforced below), contiguous AI catchup:
-        #   Slot 1 (12:30 - 15:00 IST): Old 2D Sunset Lyric (fallback 3D)
-        #   Slot 2 (18:28 - 20:00 IST): User's Own Video ONLY (18:30 Exact locally)
-        #   Slot 3 (20:01 - 21:44 IST): 3D Dual-Engine Lyric (fallback 2D)
-        #   Slot 4 (21:45 - 23:50 IST): Balanced 2D/3D AI Lyric (auto-balances today's mix)
+        # 3 Daily Safe Spaced Slots (>= 60m cooldown enforced below), contiguous AI mix (2D Sunset + 3D Dual-Engine):
+        #   Slot 1 (12:30 - 15:00 IST | 13:05 cron): 2D Sunset Lyric (fallback 3D)
+        #   Slot 2 (19:30 - 21:44 IST | 20:30 cron): 3D Dual-Engine Lyric (fallback 2D)
+        #   Slot 3 (21:45 - 23:50 IST | 22:15 & 23:05 catchup): Auto-Balanced 2D/3D Lyric
         mins_now = now.hour * 60 + now.minute
         slots = [
-            (12 * 60 + 30, 15 * 60 + 0, "Afternoon Scroll Break (2D Lyric #1)", "ai_lyric"),
-            (18 * 60 + 28, 20 * 60 + 0, "Your Evening Prime Drop (6:30 PM Exact)", "user_upload"),
-            (20 * 60 + 1, 21 * 60 + 44, "Night Prime Scroll (3D Lyric #2)", "ai_lyric"),
-            (21 * 60 + 45, 23 * 60 + 50, "Late-Night Peak (2D/3D Lyric #3)", "ai_lyric"),
+            (12 * 60 + 30, 15 * 60 + 0, "Afternoon Scroll Break (2D Sunset #1)", "ai_lyric"),
+            (19 * 60 + 30, 21 * 60 + 44, "Night Prime Scroll (3D Dual-Engine #2)", "ai_lyric"),
+            (21 * 60 + 45, 23 * 60 + 50, "Late-Night Peak (Balanced 2D/3D #3)", "ai_lyric"),
         ]
         active_slot = None
         for idx, (s_start, s_end, s_name, s_type) in enumerate(slots):
@@ -230,43 +228,37 @@ def dispatch_next(force=False, fast_exact=False):
             idx, s_start, s_end, s_name, s_type = active_slot
             active_slot_idx = idx + 1
             active_slot_type = s_type
-            if len(today_posts) >= 4:
-                log(f"✅ Daily 4/4 safe cap reached ({today_str}). Protecting account health.")
+            ai_posted_today = sum(1 for p in today_posts if p.get("slot_type", "ai_lyric") != "user_upload")
+            if ai_posted_today >= 3 and not user_queue:
+                log(f"✅ Daily 3/3 safe cap reached ({today_str}). Protecting account health.")
                 return True
             already_posted = any(
-                (p.get("slot_index") == active_slot_idx)
+                (p.get("slot_index") == active_slot_idx and p.get("slot_type", "ai_lyric") != "user_upload")
                 or (
                     parse_dt(p.get("published_at"))
+                    and p.get("slot_type", "ai_lyric") != "user_upload"
                     and s_start <= (parse_dt(p.get("published_at")).hour * 60 + parse_dt(p.get("published_at")).minute) <= s_end
                 )
                 for p in today_posts
             )
-            # In Slot 4 (21:45-23:50), if Slot 3 never ran today (e.g. PC was off), allow catchup up to daily AI cap (3 AI / 4 total)
-            ai_posted_today = sum(1 for p in today_posts if p.get("slot_type", "ai_lyric") != "user_upload")
-            if already_posted and not (active_slot_idx == 4 and ai_posted_today < 3 and ai_queue):
+            if already_posted and not (active_slot_idx == 3 and ai_posted_today < 3 and ai_queue):
                 next_name = slots[idx + 1][2] if idx + 1 < len(slots) else "Tomorrow Afternoon"
-                log(f"✅ {s_name} already published today ({today_str}). Next slot: {next_name} ({len(today_posts)}/4 daily).")
+                log(f"✅ {s_name} already published today ({today_str}). Next slot: {next_name} ({ai_posted_today}/3 daily).")
                 return True
-            if active_slot_type == "ai_lyric" and ai_posted_today >= 3:
-                log(f"✅ All 3 AI lyric slots already published today ({today_str}); reserving Slot 2 for user uploads.")
-                return True
-            log(f"🎯 Slot {active_slot_idx}/4 ({s_name}) active ({now.strftime('%H:%M')} IST). Proceeding...")
+            log(f"🎯 Slot {active_slot_idx}/3 ({s_name}) active ({now.strftime('%H:%M')} IST). Proceeding...")
         else:
             sched_str = " | ".join(
-                f"S{i+1}({t[:2].upper()}): {s//60:02d}:{s%60:02d}–{e//60:02d}:{e%60:02d} IST"
-                for i, (s, e, _, t) in enumerate(slots)
+                f"S{i+1}: {s//60:02d}:{s%60:02d}–{e//60:02d}:{e%60:02d} IST"
+                for i, (s, e, _, _) in enumerate(slots)
             )
             log(
-                f"⏳ Current time ({now.strftime('%H:%M')} IST) is outside 4 daily publishing windows "
+                f"⏳ Current time ({now.strftime('%H:%M')} IST) is outside 3 daily publishing windows "
                 f"({sched_str}). Aborting off-hours dispatch."
             )
             return False
 
-        if active_slot_type == "user_upload" and not user_queue:
-            log("⏸️ Slot 2 (18:30 IST) is reserved for YOUR video, and projects/user_uploads/ is empty. AI lyric reels stay untouched for Slots 1/3/4.")
-            return True
-        if active_slot_type == "ai_lyric" and not ai_queue:
-            log(f"⏸️ Slot {active_slot_idx} is an AI lyric slot, and no AI lyric reels are queued (preserving user upload for 18:30 IST).")
+        if not ai_queue and not user_queue:
+            log(f"⏸️ No queued Reels available for Slot {active_slot_idx}.")
             return True
 
     # -------------------------------------------------------------
@@ -294,13 +286,13 @@ def dispatch_next(force=False, fast_exact=False):
         except Exception as e:
             pass
 
-    if active_slot_type == "user_upload" and user_queue:
+    if user_queue:
         next_file = user_queue[0]
     elif active_slot_idx == 1:
         next_file = ai_2d_queue[0] if ai_2d_queue else (ai_queue[0] if ai_queue else queue_files[0])
-    elif active_slot_idx == 3:
+    elif active_slot_idx == 2:
         next_file = ai_3d_queue[0] if ai_3d_queue else (ai_queue[0] if ai_queue else queue_files[0])
-    elif active_slot_idx == 4:
+    elif active_slot_idx == 3:
         c2d = sum(1 for p in today_posts if p.get("slot_type") == "ai_2d_lyric" or p.get("render_style") == "2d_aep")
         c3d = sum(1 for p in today_posts if p.get("slot_type") in ("ai_3d_lyric", "ai_lyric") or p.get("render_style") == "3d_dual")
         if c2d < c3d and ai_2d_queue:
