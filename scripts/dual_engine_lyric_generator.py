@@ -49,7 +49,7 @@ LYRIC_CATALOG = {
         "duration": 29.8,
         "fps": 30,
         "accent_hex": 0xE8222A,
-        "plate_theme": "midnight_sleepless",
+        "scenes": ["sleepless_chair", "cracked_clock", "diverging_roads"],
         "loop_steps": [
             {"t": 0.0, "flag": "STAKES", "label": "01 SLEEPLESS"},
             {"t": 3.0, "flag": "QUESTION", "label": "02 WAIT..."},
@@ -86,7 +86,7 @@ LYRIC_CATALOG = {
         "duration": 30.0,
         "fps": 30,
         "accent_hex": 0xE8222A,
-        "plate_theme": "courtyard_lantern",
+        "scenes": ["courtyard_lantern", "prayer_kneel", "burning_palm"],
         "loop_steps": [
             {"t": 0.0, "flag": "1"},
             {"t": 3.8, "flag": "2"},
@@ -119,7 +119,7 @@ LYRIC_CATALOG = {
         "duration": 29.0,
         "fps": 30,
         "accent_hex": 0xE8222A,
-        "plate_theme": "midnight_sleepless",
+        "scenes": ["moonlit_arch", "horizon_bridge", "skyline_starlight"],
         "loop_steps": [
             {"t": 0.0, "flag": "1"},
             {"t": 5.0, "flag": "2"},
@@ -278,74 +278,333 @@ def load_beat_envelope(wav_path: Path, fps: int, total_frames: int) -> np.ndarra
     return env
 
 
-# ---------- Symbolic Hero Plate Art for Engine B + Engine A Mesh ----------
-def render_hero_plate(out_png: Path, theme: str = "midnight_sleepless"):
-    """Generates high-contrast foreground/depth symbolic plate fed into Engine B Depth Anything V2."""
+# ---------- Multi-Scene Symbolic Artwork Plates for Engine A + Engine B ----------
+def render_scene_plate(out_png: Path, scene_name: str = "sleepless_chair"):
+    """Generates distinct high-contrast dark obsidian-crimson symbolic art plates."""
     surface = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
     ctx = cairo.Context(surface)
 
-    # Pure obsidian backdrop + radial crimson chamber glow
+    # Obsidian base + centered lower/mid focal radial atmosphere (keeps top caption sky dark & crisp)
     ctx.set_source_rgb(0.015, 0.008, 0.012)
     ctx.paint()
-    rg = cairo.RadialGradient(W * 0.5, H * 0.62, 30, W * 0.5, H * 0.62, 720)
-    rg.add_color_stop_rgba(0.0, 0.55, 0.08, 0.11, 0.92)
+    rg = cairo.RadialGradient(W * 0.5, H * 0.64, 30, W * 0.5, H * 0.64, 760)
+    rg.add_color_stop_rgba(0.0, 0.56, 0.09, 0.12, 0.92)
     rg.add_color_stop_rgba(0.45, 0.22, 0.03, 0.04, 0.55)
     rg.add_color_stop_rgba(1.0, 0.0, 0.0, 0.0, 0.0)
     ctx.set_source(rg)
     ctx.paint()
 
-    # Window / arch architectural silhouette in midground
-    ctx.set_source_rgba(0.06, 0.03, 0.04, 0.92)
-    ctx.rectangle(W * 0.24, 700, W * 0.52, 740)
-    ctx.fill()
-    ctx.set_source_rgba(0.85, 0.16, 0.20, 0.45)
-    ctx.set_line_width(3.0)
-    ctx.rectangle(W * 0.24, 700, W * 0.52, 740)
-    ctx.stroke()
+    if scene_name == "sleepless_chair":
+        ctx.set_source_rgba(0.06, 0.03, 0.04, 0.92)
+        ctx.rectangle(W * 0.24, 720, W * 0.52, 740)
+        ctx.fill()
+        ctx.set_source_rgba(0.85, 0.16, 0.20, 0.48)
+        ctx.set_line_width(3.0)
+        ctx.rectangle(W * 0.24, 720, W * 0.52, 740)
+        ctx.stroke()
 
-    if theme == "courtyard_lantern":
-        # Glowing suspended archway lantern
-        lx, ly = W * 0.5, 980
-        lg = cairo.RadialGradient(lx, ly, 8, lx, ly, 260)
-        lg.add_color_stop_rgba(0.0, 1.0, 0.85, 0.65, 0.95)
-        lg.add_color_stop_rgba(0.4, 0.90, 0.18, 0.16, 0.55)
-        lg.add_color_stop_rgba(1.0, 0.0, 0.0, 0.0, 0.0)
-        ctx.set_source(lg)
-        ctx.arc(lx, ly, 260, 0, 2 * math.pi)
+        ctx.save()
+        ctx.translate(W * 0.5, 1540)
+        ctx.set_source_rgb(0.015, 0.008, 0.01)
+        ctx.rectangle(-135, -340, 18, 340)
+        ctx.rectangle(-120, -165, 215, 18)
+        ctx.rectangle(76, -155, 16, 155)
+        ctx.fill()
+        ctx.move_to(-105, -165)
+        ctx.curve_to(-110, -270, -55, -355, 18, -352)
+        ctx.curve_to(68, -348, 95, -270, 92, -172)
+        ctx.line_to(116, -152)
+        ctx.line_to(122, 0)
+        ctx.line_to(86, 0)
+        ctx.line_to(80, -135)
+        ctx.line_to(-105, -150)
+        ctx.close_path()
+        ctx.fill()
+        ctx.arc(48, -376, 42, 0, 2 * math.pi)
+        ctx.fill()
+        ctx.set_source_rgba(0.96, 0.18, 0.22, 0.95)
+        ctx.set_line_width(4.5)
+        ctx.arc(48, -376, 42.5, math.radians(-145), math.radians(15))
+        ctx.stroke()
+        ctx.move_to(-100, -178)
+        ctx.curve_to(-104, -275, -52, -354, 18, -351)
+        ctx.stroke()
+        ctx.restore()
+
+    elif scene_name == "cracked_clock":
+        cx, cy, r = W * 0.5, 1180.0, 270.0
+        corona = cairo.RadialGradient(cx, cy, r * 0.72, cx, cy, r * 1.55)
+        corona.add_color_stop_rgba(0.0, 0.92, 0.14, 0.16, 0.60)
+        corona.add_color_stop_rgba(1.0, 0.0, 0.0, 0.0, 0.0)
+        ctx.set_source(corona)
+        ctx.arc(cx, cy, r * 1.55, 0, 2 * math.pi)
         ctx.fill()
 
-    # Foreground seated crimson-rimmed figure on chair (clean depth plane separation)
-    ctx.save()
-    ctx.translate(W * 0.5, 1520)
-    ctx.set_source_rgb(0.015, 0.008, 0.01)
-    # Chair legs + frame
-    ctx.rectangle(-135, -340, 18, 340)
-    ctx.rectangle(-120, -165, 215, 18)
-    ctx.rectangle(76, -155, 16, 155)
-    ctx.fill()
-    # Hunched figure
-    ctx.move_to(-105, -165)
-    ctx.curve_to(-110, -270, -55, -355, 18, -352)
-    ctx.curve_to(68, -348, 95, -270, 92, -172)
-    ctx.line_to(116, -152)
-    ctx.line_to(122, 0)
-    ctx.line_to(86, 0)
-    ctx.line_to(80, -135)
-    ctx.line_to(-105, -150)
-    ctx.close_path()
-    ctx.fill()
-    ctx.arc(48, -376, 42, 0, 2 * math.pi)
-    ctx.fill()
+        face = cairo.RadialGradient(cx - 12, cy + 16, 12, cx, cy, r)
+        face.add_color_stop_rgba(0.0, 1.0, 0.95, 0.88, 0.98)
+        face.add_color_stop_rgba(0.68, 0.90, 0.78, 0.72, 0.95)
+        face.add_color_stop_rgba(1.0, 0.50, 0.20, 0.18, 0.95)
+        ctx.set_source(face)
+        ctx.arc(cx, cy, r, 0, 2 * math.pi)
+        ctx.fill()
 
-    # Bright red rim contour
-    ctx.set_source_rgba(0.96, 0.18, 0.22, 0.95)
-    ctx.set_line_width(4.5)
-    ctx.arc(48, -376, 42.5, math.radians(-145), math.radians(15))
-    ctx.stroke()
-    ctx.move_to(-100, -178)
-    ctx.curve_to(-104, -275, -52, -354, 18, -351)
-    ctx.stroke()
-    ctx.restore()
+        ctx.set_source_rgba(0.76, 0.12, 0.14, 0.98)
+        ctx.set_line_width(10.0)
+        ctx.arc(cx, cy, r, 0, 2 * math.pi)
+        ctx.stroke()
+        for idx in range(60):
+            ang = math.radians(idx * 6.0 - 90.0)
+            is_hr = (idx % 5 == 0)
+            r0 = r - (26 if is_hr else 14)
+            ctx.set_source_rgba(0.28, 0.06, 0.06, 0.9)
+            ctx.set_line_width(4.5 if is_hr else 1.8)
+            ctx.move_to(cx + math.cos(ang) * r0, cy + math.sin(ang) * r0)
+            ctx.line_to(cx + math.cos(ang) * (r - 6), cy + math.sin(ang) * (r - 6))
+            ctx.stroke()
+
+        # Hands & hairline fracture
+        ctx.set_source_rgba(0.62, 0.06, 0.08, 0.96)
+        ctx.set_line_width(11.0)
+        ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+        ctx.move_to(cx, cy)
+        ctx.line_to(cx - 58, cy - 118)
+        ctx.stroke()
+        ctx.set_line_width(7.5)
+        ctx.move_to(cx, cy)
+        ctx.line_to(cx + 150, cy - 95)
+        ctx.stroke()
+        ctx.set_source_rgba(1.0, 0.98, 0.96, 0.62)
+        ctx.set_line_width(2.0)
+        ctx.move_to(cx + 22, cy - 230)
+        ctx.line_to(cx - 10, cy + 8)
+        ctx.line_to(cx + 148, cy + 122)
+        ctx.stroke()
+
+    elif scene_name == "diverging_roads":
+        cx, hy = W * 0.5, 920.0
+        for sign in (-1.0, 1.0):
+            ctx.move_to(cx, hy)
+            ctx.curve_to(cx + sign * 85, hy + 250, cx + sign * 250, hy + 560, cx + sign * 490, H + 30)
+            ctx.line_to(cx + sign * 220, H + 30)
+            ctx.curve_to(cx + sign * 115, hy + 530, cx + sign * 30, hy + 250, cx, hy)
+            ctx.close_path()
+            g = cairo.LinearGradient(cx, hy, cx + sign * 360, H)
+            g.add_color_stop_rgba(0.0, 0.78, 0.10, 0.14, 0.42)
+            g.add_color_stop_rgba(1.0, 0.10, 0.01, 0.02, 0.08)
+            ctx.set_source(g)
+            ctx.fill()
+            ctx.set_source_rgba(0.95, 0.22, 0.25, 0.85)
+            ctx.set_line_width(3.4)
+            ctx.move_to(cx, hy)
+            ctx.curve_to(cx + sign * 85, hy + 250, cx + sign * 250, hy + 560, cx + sign * 490, H + 30)
+            ctx.stroke()
+
+        # Lone standing silhouette at the fork
+        fx, fy = cx, hy + 210
+        ctx.set_source_rgb(0.02, 0.01, 0.01)
+        ctx.arc(fx, fy - 92, 22, 0, 2 * math.pi)
+        ctx.fill()
+        ctx.move_to(fx - 32, fy - 62)
+        ctx.curve_to(fx - 38, fy - 18, fx - 26, fy + 24, fx - 18, fy + 58)
+        ctx.line_to(fx + 18, fy + 58)
+        ctx.curve_to(fx + 26, fy + 24, fx + 38, fy - 18, fx + 32, fy - 62)
+        ctx.close_path()
+        ctx.fill()
+        ctx.set_source_rgba(0.96, 0.20, 0.24, 0.95)
+        ctx.set_line_width(3.2)
+        ctx.arc(fx, fy - 92, 22.5, math.radians(-165), math.radians(-15))
+        ctx.stroke()
+
+    elif scene_name == "courtyard_lantern":
+        cx = W * 0.5
+        # Pointed Mughal/heritage arch
+        ctx.set_source_rgba(0.05, 0.02, 0.03, 0.95)
+        ctx.move_to(cx - 270, 1680)
+        ctx.line_to(cx - 270, 1020)
+        ctx.curve_to(cx - 270, 820, cx - 120, 720, cx, 660)
+        ctx.curve_to(cx + 120, 720, cx + 270, 820, cx + 270, 1020)
+        ctx.line_to(cx + 270, 1680)
+        ctx.close_path()
+        ctx.fill_preserve()
+        ctx.set_source_rgba(0.88, 0.18, 0.20, 0.62)
+        ctx.set_line_width(3.5)
+        ctx.stroke()
+
+        # Swinging lantern core
+        lx, ly = cx, 980.0
+        ctx.set_source_rgba(0.75, 0.55, 0.45, 0.7)
+        ctx.set_line_width(2.5)
+        ctx.move_to(cx, 665)
+        ctx.line_to(lx, ly - 30)
+        ctx.stroke()
+        lg = cairo.RadialGradient(lx, ly, 8, lx, ly, 290)
+        lg.add_color_stop_rgba(0.0, 1.0, 0.88, 0.68, 0.98)
+        lg.add_color_stop_rgba(0.35, 0.92, 0.20, 0.16, 0.62)
+        lg.add_color_stop_rgba(1.0, 0.0, 0.0, 0.0, 0.0)
+        ctx.set_source(lg)
+        ctx.arc(lx, ly, 290, 0, 2 * math.pi)
+        ctx.fill()
+        ctx.set_source_rgb(1.0, 0.94, 0.82)
+        ctx.rectangle(lx - 18, ly - 26, 36, 52)
+        ctx.fill()
+
+    elif scene_name == "prayer_kneel":
+        cx, floor_y = W * 0.5, 1520.0
+        # Diagonal volumetric light shaft from upper-right
+        beam = cairo.LinearGradient(W * 0.85, 620, cx - 80, floor_y + 120)
+        beam.add_color_stop_rgba(0.0, 0.96, 0.34, 0.28, 0.38)
+        beam.add_color_stop_rgba(0.65, 0.72, 0.08, 0.10, 0.18)
+        beam.add_color_stop_rgba(1.0, 0.0, 0.0, 0.0, 0.0)
+        ctx.move_to(W * 0.72, 600)
+        ctx.line_to(W + 40, 740)
+        ctx.line_to(cx + 220, floor_y + 120)
+        ctx.line_to(cx - 280, floor_y + 120)
+        ctx.close_path()
+        ctx.set_source(beam)
+        ctx.fill()
+
+        # Kneeling figure silhouette bowed in prayer
+        ctx.set_source_rgb(0.015, 0.008, 0.01)
+        ctx.move_to(cx - 110, floor_y)
+        ctx.line_to(cx + 95, floor_y)
+        ctx.curve_to(cx + 105, floor_y - 60, cx + 65, floor_y - 125, cx + 10, floor_y - 155)
+        ctx.curve_to(cx - 55, floor_y - 185, cx - 100, floor_y - 110, cx - 110, floor_y)
+        ctx.close_path()
+        ctx.fill()
+        ctx.arc(cx + 42, floor_y - 188, 38, 0, 2 * math.pi)
+        ctx.fill()
+        ctx.set_source_rgba(0.96, 0.22, 0.26, 0.95)
+        ctx.set_line_width(4.0)
+        ctx.arc(cx + 42, floor_y - 188, 38.5, math.radians(-115), math.radians(35))
+        ctx.stroke()
+
+    elif scene_name == "burning_palm":
+        cx, cy = W * 0.5, 1260.0
+        ctx.set_line_join(cairo.LINE_JOIN_ROUND)
+        ctx.set_line_cap(cairo.LINE_CAP_ROUND)
+        ctx.move_to(cx - 64, cy + 265)
+        ctx.curve_to(cx - 72, cy + 170, cx - 96, cy + 108, cx - 102, cy + 62)
+        ctx.curve_to(cx - 148, cy + 38, cx - 188, cy + 4, cx - 178, cy - 16)
+        ctx.curve_to(cx - 168, cy - 36, cx - 134, cy - 18, cx - 96, cy + 10)
+        ctx.curve_to(cx - 98, cy - 75, cx - 96, cy - 172, cx - 82, cy - 196)
+        ctx.curve_to(cx - 66, cy - 208, cx - 50, cy - 196, cx - 48, cy - 42)
+        ctx.curve_to(cx - 38, cy - 125, cx - 30, cy - 224, cx - 8, cy - 238)
+        ctx.curve_to(cx + 12, cy - 246, cx + 26, cy - 228, cx + 26, cy - 36)
+        ctx.curve_to(cx + 40, cy - 115, cx + 52, cy - 200, cx + 70, cy - 208)
+        ctx.curve_to(cx + 88, cy - 210, cx + 96, cy - 190, cx + 82, cy - 18)
+        ctx.curve_to(cx + 102, cy - 82, cx + 116, cy - 138, cx + 132, cy - 142)
+        ctx.curve_to(cx + 150, cy - 142, cx + 154, cy - 114, cx + 102, cy + 68)
+        ctx.curve_to(cx + 96, cy + 125, cx + 76, cy + 185, cx + 68, cy + 265)
+        ctx.close_path()
+        ctx.set_source_rgba(0.03, 0.01, 0.01, 0.96)
+        ctx.fill_preserve()
+        ctx.set_source_rgba(0.94, 0.18, 0.22, 0.95)
+        ctx.set_line_width(3.6)
+        ctx.stroke()
+        ctx.set_source_rgba(1.0, 0.78, 0.62, 0.85)
+        ctx.set_line_width(3.0)
+        ctx.move_to(cx - 64, cy + 10)
+        ctx.curve_to(cx - 10, cy + 32, cx + 45, cy + 12, cx + 82, cy - 8)
+        ctx.stroke()
+        rng = np.random.default_rng(19)
+        for _ in range(38):
+            ex = cx + rng.uniform(-125, 125)
+            ey = cy - rng.uniform(-40, 290)
+            ctx.set_source_rgba(1.0, rng.uniform(0.32, 0.72), 0.20, rng.uniform(0.45, 0.92))
+            ctx.arc(ex, ey, rng.uniform(2.4, 6.0), 0, 2 * math.pi)
+            ctx.fill()
+
+    elif scene_name == "moonlit_arch":
+        cx, my = W * 0.5, 1020.0
+        mg = cairo.RadialGradient(cx, my, 20, cx, my, 360)
+        mg.add_color_stop_rgba(0.0, 1.0, 0.84, 0.78, 0.92)
+        mg.add_color_stop_rgba(0.42, 0.88, 0.16, 0.20, 0.45)
+        mg.add_color_stop_rgba(1.0, 0.0, 0.0, 0.0, 0.0)
+        ctx.set_source(mg)
+        ctx.arc(cx, my, 360, 0, 2 * math.pi)
+        ctx.fill()
+        # Luminous full/crescent moon disc
+        ctx.set_source_rgba(1.0, 0.92, 0.86, 0.96)
+        ctx.arc(cx, my, 128, 0, 2 * math.pi)
+        ctx.fill()
+        # Foreground window balcony bar + standing silhouette looking up
+        ctx.set_source_rgb(0.015, 0.008, 0.01)
+        ctx.rectangle(0, 1460, W, 460)
+        ctx.fill()
+        ctx.arc(cx - 70, 1295, 32, 0, 2 * math.pi)
+        ctx.fill()
+        ctx.move_to(cx - 112, 1335)
+        ctx.curve_to(cx - 118, 1400, cx - 102, 1460, cx - 102, 1465)
+        ctx.line_to(cx - 38, 1465)
+        ctx.curve_to(cx - 38, 1460, cx - 22, 1400, cx - 28, 1335)
+        ctx.close_path()
+        ctx.fill()
+        ctx.set_source_rgba(0.95, 0.20, 0.24, 0.92)
+        ctx.set_line_width(3.4)
+        ctx.arc(cx - 70, 1295, 32.5, math.radians(-165), math.radians(-15))
+        ctx.stroke()
+
+    elif scene_name == "horizon_bridge":
+        cx, by = W * 0.5, 1380.0
+        # Glowing horizon band
+        hg = cairo.LinearGradient(0, by - 260, 0, by)
+        hg.add_color_stop_rgba(0.0, 0.0, 0.0, 0.0, 0.0)
+        hg.add_color_stop_rgba(1.0, 0.88, 0.14, 0.18, 0.42)
+        ctx.set_source(hg)
+        ctx.rectangle(0, by - 260, W, 260)
+        ctx.fill()
+        ctx.set_source_rgba(0.95, 0.22, 0.26, 0.75)
+        ctx.set_line_width(3.0)
+        ctx.move_to(40, by)
+        ctx.line_to(W - 40, by)
+        ctx.stroke()
+        # Two separated silhouettes facing each other across empty space
+        for sx, tilt in [(cx - 210, 1.0), (cx + 210, -1.0)]:
+            ctx.set_source_rgb(0.015, 0.008, 0.01)
+            ctx.arc(sx, by - 195, 28, 0, 2 * math.pi)
+            ctx.fill()
+            ctx.move_to(sx - 38, by - 158)
+            ctx.line_to(sx + 38, by - 158)
+            ctx.line_to(sx + 26, by)
+            ctx.line_to(sx - 26, by)
+            ctx.close_path()
+            ctx.fill()
+            ctx.set_source_rgba(0.96, 0.20, 0.24, 0.92)
+            ctx.set_line_width(3.2)
+            ctx.arc(sx, by - 195, 28.5, math.radians(-145 if tilt > 0 else -195), math.radians(15 if tilt > 0 else -35))
+            ctx.stroke()
+
+    else:  # skyline_starlight
+        floor_y = 1480.0
+        rng = np.random.default_rng(77)
+        x = 60
+        while x < W - 60:
+            bw = int(rng.integers(58, 125))
+            bh = int(rng.integers(150, 410))
+            ctx.set_source_rgba(0.03, 0.015, 0.02, 0.90)
+            ctx.rectangle(x, floor_y - bh, bw - 8, bh)
+            ctx.fill()
+            for _ in range(int(rng.integers(2, 6))):
+                wx = x + int(rng.integers(12, max(16, bw - 22)))
+                wy = floor_y - int(rng.integers(24, bh - 18))
+                ctx.set_source_rgba(0.95, 0.44, 0.38, rng.uniform(0.32, 0.72))
+                ctx.rectangle(wx, wy, 7, 9)
+                ctx.fill()
+            x += bw
+        cx = W * 0.5
+        ctx.set_source_rgb(0.015, 0.008, 0.01)
+        ctx.arc(cx, floor_y - 236, 28, 0, 2 * math.pi)
+        ctx.fill()
+        ctx.move_to(cx - 42, floor_y - 198)
+        ctx.line_to(cx + 42, floor_y - 198)
+        ctx.line_to(cx + 28, floor_y)
+        ctx.line_to(cx - 28, floor_y)
+        ctx.close_path()
+        ctx.fill()
+        ctx.set_source_rgba(0.96, 0.18, 0.22, 0.94)
+        ctx.set_line_width(3.2)
+        ctx.arc(cx, floor_y - 236, 28.5, math.radians(-165), math.radians(-15))
+        ctx.stroke()
 
     surface.write_to_png(str(out_png))
     return out_png
@@ -400,12 +659,12 @@ def render_lyric_overlay(base_rgb: np.ndarray, t: float, dur: float, track: dict
             draw.text(((W - sw) // 2, 275 + dy), setup_txt, font=sf, fill=(244, 236, 228, int(235 * vis)))
 
         if mode == "capsule":
-            # Word-highlight capsule pill (@many.talks.biz style)
+            # UPPER-ONLY active word-highlight capsule pill (never covers bottom character!)
             words = beat["words"]
             elapsed = max(0.0, t - it)
             span = max(0.25, e - it - 0.15)
             active_idx = min(len(words) - 1, int((elapsed / span) * len(words)))
-            gap = 20
+            gap = 18
             boxes = []
             tot_w = 0
             max_h = 0
@@ -413,16 +672,16 @@ def render_lyric_overlay(base_rgb: np.ndarray, t: float, dur: float, track: dict
                 bb = draw.textbbox((0, 0), w, font=fonts["pill_word"])
                 ww, wh = bb[2] - bb[0], bb[3] - bb[1]
                 boxes.append((w, ww, wh, bb[1]))
-                tot_w += ww + 32
+                tot_w += ww + 28
                 max_h = max(max_h, wh)
             tot_w += gap * (len(words) - 1)
             px = (W - tot_w) // 2
-            py = 1435
+            py = 365 - int((1.0 - enter_p) * 18)
             draw.rounded_rectangle(
-                [(px - 26, py - 20), (px + tot_w + 26, py + max_h + 26)],
-                radius=28,
+                [(px - 24, py - 18), (px + tot_w + 24, py + max_h + 24)],
+                radius=26,
                 fill=(14, 14, 18, int(218 * vis)),
-                outline=(235, 38, 46, int(110 * vis)),
+                outline=(235, 38, 46, int(115 * vis)),
                 width=2,
             )
             cur_x = px
@@ -430,15 +689,15 @@ def render_lyric_overlay(base_rgb: np.ndarray, t: float, dur: float, track: dict
                 is_act = idx == active_idx
                 if is_act:
                     draw.rounded_rectangle(
-                        [(cur_x - 10, py - 10), (cur_x + ww + 42, py + max_h + 16)],
-                        radius=18,
+                        [(cur_x - 8, py - 8), (cur_x + ww + 36, py + max_h + 14)],
+                        radius=16,
                         fill=(252, 248, 244, int(248 * vis)),
                     )
-                    draw.text((cur_x + 16, py - top_off + 2), w, font=fonts["pill_word"], fill=(12, 10, 12, int(252 * vis)))
+                    draw.text((cur_x + 14, py - top_off + 2), w, font=fonts["pill_word"], fill=(12, 10, 12, int(252 * vis)))
                 else:
                     col = (218, 212, 210, int(225 * vis)) if idx < active_idx else (130, 125, 132, int(190 * vis))
-                    draw.text((cur_x + 16, py - top_off + 2), w, font=fonts["pill_word"], fill=col)
-                cur_x += ww + 32 + gap
+                    draw.text((cur_x + 14, py - top_off + 2), w, font=fonts["pill_word"], fill=col)
+                cur_x += ww + 28 + gap
         else:
             # Crimson Mirror / Echo Hero Impact Typography (@lokilevelup + @getkeyframes physics)
             imp_txt = beat["impact"]
@@ -512,31 +771,31 @@ def produce_track(track_key: str, force: bool = False) -> Path | None:
     download_and_trim_audio(track["youtube_id"], track["start_sec"], track["duration"], raw_wav)
     build_weighted_audio(raw_wav, master_wav, track["sfx_cues"])
 
-    # 2. Engine B: Hero Plate + Depth Anything V2 ONNX Z-Depth + Multi-Layer 3D Parallax
-    print("[2/5] Running Engine B (Depth Anything V2 + Spatial Parallax)...")
-    plate_png = work_dir / "hero_plate.png"
-    depth_png = work_dir / "hero_depth.png"
-    par_mp4 = work_dir / "parallax_pass.mp4"
-    render_hero_plate(plate_png, track.get("plate_theme", "midnight_sleepless"))
-    studio.extract_depth(plate_png, depth_png)
-    studio.render_parallax_clip(
-        plate_png,
-        par_mp4,
-        motion_type="orbit_dolly",
-        duration=4.5,
-        fps=track["fps"],
-        bokeh_strength=0.35,
-    )
+    # 2. Render 3 Distinct Scene Plates + Engine B Neural Depth Extraction & Parallax Passes
+    scene_list = track.get("scenes", ["sleepless_chair", "cracked_clock", "diverging_roads"])
+    print(f"[2/5] Rendering 3 distinct scenes ({', '.join(scene_list)}) via Engine B...")
+    p1_png, d1_png = work_dir / "s1.png", work_dir / "d1.png"
+    p2_png, p3_png = work_dir / "s2.png", work_dir / "s3.png"
+    par2_mp4, par3_mp4 = work_dir / "par_s2.mp4", work_dir / "par_s3.mp4"
 
-    # 3. Engine A + Engine B Fusion: Three.js WebGL Dopamine Stage + Displaced 3D Depth Mesh
-    print("[3/5] Running Engine A (Three.js WebGL 3D Stage + Depth Mesh Fusion)...")
-    vfx_mp4 = work_dir / "vfx_pass.mp4"
+    render_scene_plate(p1_png, scene_list[0])
+    studio.extract_depth(p1_png, d1_png)
+
+    render_scene_plate(p2_png, scene_list[1])
+    studio.render_parallax_clip(p2_png, par2_mp4, motion_type="orbit_dolly", duration=3.5, fps=track["fps"], bokeh_strength=0.30)
+
+    render_scene_plate(p3_png, scene_list[2])
+    studio.render_parallax_clip(p3_png, par3_mp4, motion_type="dolly_in", duration=3.5, fps=track["fps"], bokeh_strength=0.35)
+
+    # 3. Engine A + Engine B Fusion on Scene 1 (Three.js 3D Stage + Displaced 3D Depth Mesh)
+    print("[3/5] Running Engine A (Three.js WebGL 3D Stage + Depth Mesh Fusion on Scene 1)...")
+    vfx1_mp4 = work_dir / "vfx_s1.mp4"
     studio.render_vfx_scene({
-        "bg": str(plate_png.relative_to(REPO_ROOT)),
-        "depth": str(depth_png.relative_to(REPO_ROOT)),
+        "bg": str(p1_png.relative_to(REPO_ROOT)),
+        "depth": str(d1_png.relative_to(REPO_ROOT)),
         "depthScale": 1.65,
         "depthBias": -0.65,
-        "bgEmissive": 0.58,
+        "bgEmissive": 0.62,
         "meshSegX": 84,
         "meshSegY": 150,
         "shadowMap": False,
@@ -554,42 +813,43 @@ def produce_track(track_key: str, force: bool = False) -> Path | None:
             "accentColor": track.get("accent_hex", 0xE8222A),
             "spotPulse": True,
             "spotIntensity": 28.0,
-            "orbPos": [0, 3.48, -0.55],
-            "orbRadius": 0.34,
-            "ringRadius": 0.52,
+            "orbPos": [0, 4.15, -1.2],
+            "orbRadius": 0.28,
+            "ringRadius": 0.44,
         },
-        "duration": 3.5,
+        "duration": 2.5,
         "fps": track["fps"],
         "width": W,
         "height": H,
-        "output": str(vfx_mp4.relative_to(REPO_ROOT)),
+        "output": str(vfx1_mp4.relative_to(REPO_ROOT)),
     })
 
-    # 4. Composite Dual-Engine 3D Passes + Dopamine Loop HUD + Kinetic Lyrics + Bloom + Grain
-    print("[4/5] Compositing Dual-3D frames + Dopamine HUD + Kinetic Lyrics -> MP4...")
-    vfx_frames = read_clip_frames(vfx_mp4)
-    par_frames = read_clip_frames(par_mp4)
+    # 4. Composite Multi-Scene Dual-Engine 3D Cuts + Upper-Only Kinetic Lyrics + Bloom + Grain
+    print("[4/5] Compositing 3-scene cuts + upper-only lyrics -> MP4...")
+    s1_frames = read_clip_frames(vfx1_mp4)
+    s2_frames = read_clip_frames(par2_mp4)
+    s3_frames = read_clip_frames(par3_mp4)
 
     fonts = {
         "serif_sm": ImageFont.truetype(str(REPO_ROOT / "assets/fonts/PlayfairDisplay-Italic.ttf"), 50),
         "serif_lg": ImageFont.truetype(str(REPO_ROOT / "assets/fonts/PlayfairDisplay-Italic.ttf"), 64),
         "impact_md": ImageFont.truetype(str(REPO_ROOT / "assets/fonts/Anton-Regular.ttf"), 98),
         "impact_lg": ImageFont.truetype(str(REPO_ROOT / "assets/fonts/Anton-Regular.ttf"), 132),
-        "pill_word": ImageFont.truetype(str(REPO_ROOT / "assets/fonts/BebasNeue-Regular.ttf"), 66),
-        "hud_sm": ImageFont.truetype(str(REPO_ROOT / "assets/fonts/BebasNeue-Regular.ttf"), 34),
-        "hud_xs": ImageFont.truetype(str(REPO_ROOT / "assets/fonts/BebasNeue-Regular.ttf"), 28),
+        "pill_word": ImageFont.truetype(str(REPO_ROOT / "assets/fonts/BebasNeue-Regular.ttf"), 60),
     }
 
     fps = int(track["fps"])
     dur = float(track["duration"])
     total_frames = int(round(dur * fps))
     beat_env = load_beat_envelope(master_wav, fps, total_frames)
-    twist_t = float(track["loop_steps"][2]["t"])
-    rehook_t = float(track["loop_steps"][3]["t"])
+    cut1_t = float(track["loop_steps"][2]["t"])
+    cut2_t = float(track["loop_steps"][3]["t"])
 
     out_mp4 = out_dir / f"film_{track['slug']}.mp4"
     cover_jpg = out_dir / "cover.jpg"
-    cover_idx = min(total_frames - 1, int((twist_t + 0.5) * fps))
+    # Snap cover image cleanly onto a strong headline beat in Scene 2 or 3
+    cover_beat = next((b for b in track["beats"] if b["mode"] in ("mirror", "echo")), track["beats"][0])
+    cover_idx = min(total_frames - 1, int((float(cover_beat["impact_t"]) + 0.35) * fps))
 
     ff_cmd = [
         "ffmpeg", "-y",
@@ -597,24 +857,21 @@ def produce_track(track_key: str, force: bool = False) -> Path | None:
         "-pix_fmt", "rgb24", "-r", str(fps), "-i", "-",
         "-i", str(master_wav),
         "-c:v", "libx264", "-preset", "medium", "-crf", "17", "-pix_fmt", "yuv420p",
-        "-c:a", "aac", "-b:a", "192k", "-shortest",
+        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest",
         str(out_mp4),
     ]
-    proc = subprocess.Popen(ff_cmd, stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+    proc = subprocess.Popen(ff_cmd, stdin=subprocess.PIPE, stderr=subprocess.DEVNULL)
     grain_rng = np.random.default_rng(2026)
 
     for idx in range(total_frames):
         t = idx / fps
         pulse = float(beat_env[idx])
-        vf = sample_pingpong(vfx_frames, idx)
-        pf = sample_pingpong(par_frames, idx)
-
-        # Crisp engine cut (no blurry ghost double-exposure):
-        # Engine A+B WebGL Dopamine Stage drives Steps 1, 2 & 4; Engine B pure multi-layer parallax drives Step 3 Head Fake!
-        if twist_t <= t < rehook_t:
-            base = pf.copy()
+        if t < cut1_t:
+            base = sample_pingpong(s1_frames, idx).copy()
+        elif t < cut2_t:
+            base = sample_pingpong(s2_frames, idx).copy()
         else:
-            base = vf.copy()
+            base = sample_pingpong(s3_frames, idx).copy()
 
         # Beat pulse subtle exposure lift
         if pulse > 0.35:
@@ -643,10 +900,10 @@ def produce_track(track_key: str, force: bool = False) -> Path | None:
     proc.stdin.close()
     rc = proc.wait()
     if rc != 0:
-        raise RuntimeError(proc.stderr.read().decode("utf-8", errors="ignore"))
+        raise RuntimeError(f"ffmpeg exited with status {rc}")
 
     # Cleanup intermediate work_dir media
-    for f in (plate_png, depth_png, par_mp4, vfx_mp4):
+    for f in (p1_png, d1_png, p2_png, p3_png, par2_mp4, par3_mp4, vfx1_mp4):
         if f.exists():
             f.unlink()
     try:
