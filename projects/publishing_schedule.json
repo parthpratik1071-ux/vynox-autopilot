@@ -1,28 +1,50 @@
 {
-  "schedule_version": "3.0.0",
+  "schedule_version": "4.0.0",
   "timezone": "Asia/Kolkata (IST)",
-  "daily_quota": 3,
-  "genre_lock": "LYRIC_VIDEOS_ONLY",
+  "daily_quota": 4,
+  "composition": {
+    "ai_lyric": 3,
+    "user_upload": 1
+  },
+  "genre_lock": "LYRIC_VIDEOS_ONLY_FOR_AI",
   "min_spacing_minutes": 60,
   "season": "WINTER",
   "daily_slots": [
     {
-      "slot_name": "Afternoon Scroll Break",
-      "ist_time": "12:30 - 14:15 IST",
-      "utc_time": "07:00 - 08:45 UTC",
-      "crons": ["15 7 * * *", "45 7 * * *", "15 8 * * *"]
+      "slot_index": 1,
+      "slot_name": "Afternoon Scroll Break (AI #1)",
+      "slot_type": "ai_lyric",
+      "exact_ist": "13:05",
+      "ist_time": "12:45 - 14:15 IST",
+      "utc_time": "07:15 - 08:45 UTC",
+      "crons": ["20 7 * * *"]
     },
     {
-      "slot_name": "Winter Evening Wind-Down",
-      "ist_time": "18:30 - 20:00 IST",
-      "utc_time": "13:00 - 14:30 UTC",
-      "crons": ["15 13 * * *", "45 13 * * *", "15 14 * * *"]
+      "slot_index": 2,
+      "slot_name": "Your Evening Prime Drop (User #1 Exact 6:30 PM)",
+      "slot_type": "user_upload",
+      "exact_ist": "18:30",
+      "ist_time": "18:28 - 19:20 IST",
+      "utc_time": "12:58 - 13:50 UTC",
+      "crons": ["0 13 * * *"]
     },
     {
-      "slot_name": "Winter Late-Night Bedtime Peak",
-      "ist_time": "21:15 - 23:00 IST",
-      "utc_time": "15:45 - 17:30 UTC",
-      "crons": ["50 15 * * *", "20 16 * * *", "50 16 * * *"]
+      "slot_index": 3,
+      "slot_name": "Night Prime Scroll (AI #2)",
+      "slot_type": "ai_lyric",
+      "exact_ist": "20:30",
+      "ist_time": "20:15 - 21:30 IST",
+      "utc_time": "14:45 - 16:00 UTC",
+      "crons": ["50 14 * * *"]
+    },
+    {
+      "slot_index": 4,
+      "slot_name": "Late-Night Peak (AI #3)",
+      "slot_type": "ai_lyric",
+      "exact_ist": "22:15",
+      "ist_time": "21:45 - 23:30 IST",
+      "utc_time": "16:15 - 18:00 UTC",
+      "crons": ["20 16 * * *"]
     }
   ]
 }

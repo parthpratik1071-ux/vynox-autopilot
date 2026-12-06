@@ -368,3 +368,4 @@
 [2026-12-06 13:06:14] 📁 Archived record to: 2026-12-06_2026-12-06_01_cold_hours_aleemrk.json
 [2026-12-06 13:06:14] 📊 Remaining queued items: 1
 [2026-12-06 13:06:34] ☁️ Synced queue and archive state to origin/main.
+[2026-12-06 14:31:21] ⏳ Current time (14:31 IST) is outside 4 daily publishing windows (S1(AI): 12:45–14:15 IST | S2(US): 18:28–19:20 IST | S3(AI): 20:15–21:30 IST | S4(AI): 21:45–23:30 IST). Aborting off-hours dispatch.

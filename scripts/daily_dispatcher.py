@@ -71,7 +71,16 @@ def _sync_local_state_to_remote():
         log(f"⚠️ Remote state sync skipped: {e}")
 
 
-def dispatch_next(force=False):
+def _stage_pending_user_uploads():
+    """Auto-stages any user videos dropped in projects/user_uploads/."""
+    try:
+        import stage_user_reel
+        stage_user_reel.scan_and_stage_all()
+    except Exception as e:
+        log(f"⚠️ User upload scan warning: {e}")
+
+
+def dispatch_next(force=False, fast_exact=False):
     QUEUE_DIR.mkdir(parents=True, exist_ok=True)
     ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -96,12 +105,17 @@ def dispatch_next(force=False):
         except Exception:
             pass
 
-    # 1. Synchronize with remote repository to prevent duplicate dispatches
-    try:
-        import subprocess
-        subprocess.run(["git", "pull", "--rebase", "--autostash", "origin", "main"], cwd=str(BASE_DIR), capture_output=True, timeout=15)
-    except Exception as e:
-        log(f"⚠️ Git sync skipped: {e}")
+    # 1. Synchronize with remote repository (skipped on exact 18:30 fast path since 18:28 prep synced)
+    if not fast_exact:
+        try:
+            import subprocess
+            subprocess.run(["git", "pull", "--rebase", "--autostash", "origin", "main"], cwd=str(BASE_DIR), capture_output=True, timeout=15)
+        except Exception as e:
+            log(f"⚠️ Git sync skipped: {e}")
+
+    is_ci = os.environ.get("GITHUB_ACTIONS") == "true"
+    if not is_ci:
+        _stage_pending_user_uploads()
 
     now = datetime.datetime.now(IST)
     today_str = now.date().isoformat()
@@ -110,8 +124,6 @@ def dispatch_next(force=False):
     if not queue_files:
         log("⚠️ No queued Reels found in projects/queue/! Queue is empty.")
         return True
-
-    is_ci = os.environ.get("GITHUB_ACTIONS") == "true"
 
     # 2. Pre-Flight Authentication Health Check before touching queue
     auth_ok, auth_code, client_or_err = insta_local_post.check_auth_health()
@@ -161,6 +173,22 @@ def dispatch_next(force=False):
 
     cl = client_or_err
 
+    # Classify queued items by lane: user_upload (18:30 exact) vs ai_lyric (13:05, 20:30, 22:15)
+    user_queue = []
+    ai_queue = []
+    for qf in queue_files:
+        try:
+            qd = json.loads(qf.read_text(encoding="utf-8"))
+        except Exception:
+            qd = {}
+        if qd.get("slot_type") == "user_upload":
+            user_queue.append(qf)
+        else:
+            ai_queue.append(qf)
+
+    active_slot_idx = None
+    active_slot_type = "user_upload" if (force and user_queue) else "ai_lyric"
+
     if not force:
         # Check valid posts published today (ignoring deleted posts)
         today_posts = []
@@ -173,79 +201,61 @@ def dispatch_next(force=False):
             except Exception:
                 pass
 
-        # Calculate time in minutes from midnight (IST) with 3 Safe Spaced Peak Slots (>= 60 min apart)
+        # 4 Daily Safe Spaced Slots (>= 105m apart):
+        #   Slot 1 (13:05 IST): AI Lyric #1 (12:45 - 14:15)
+        #   Slot 2 (18:30 IST EXACT): User's Own Video (18:28 - 19:20)
+        #   Slot 3 (20:30 IST): AI Lyric #2 (20:15 - 21:30)
+        #   Slot 4 (22:15 IST): AI Lyric #3 (21:45 - 23:30)
         mins_now = now.hour * 60 + now.minute
-        month = now.month
-        day = now.day
-
-        # Slot 1 (Afternoon Break — year-round): 12:30 - 14:15 IST
-        slot1_start = 12 * 60 + 30
-        slot1_end = 14 * 60 + 15
-        slot1_name = "Afternoon Scroll Break"
-
-        # Winter Schedule (mid-Nov through Feb): Early dusk, early bedtime cozy scrolling
-        if (month == 11 and day >= 15) or month in (12, 1, 2):
-            season = "WINTER"
-            slot2_start = 18 * 60 + 30   # 18:30 IST
-            slot2_end = 20 * 60 + 0      # 20:00 IST
-            slot3_start = 21 * 60 + 15   # 21:15 IST
-            slot3_end = 23 * 60 + 0      # 23:00 IST
-            slot2_name = "Winter Evening Wind-Down"
-            slot3_name = "Winter Late-Night Bedtime Peak"
-        # Summer Schedule (April through July)
-        elif month in (4, 5, 6, 7):
-            season = "SUMMER"
-            slot2_start = 19 * 60 + 30   # 19:30 IST
-            slot2_end = 21 * 60 + 0      # 21:00 IST
-            slot3_start = 22 * 60 + 15   # 22:15 IST
-            slot3_end = 23 * 60 + 55     # 23:55 IST
-            slot2_name = "Summer Evening Wind-Down"
-            slot3_name = "Summer Late-Night Peak"
-        # Transition Baseline (Spring & Autumn / Monsoon)
-        else:
-            season = "TRANSITION"
-            slot2_start = 19 * 60 + 0    # 19:00 IST
-            slot2_end = 20 * 60 + 30     # 20:30 IST
-            slot3_start = 21 * 60 + 30   # 21:30 IST
-            slot3_end = 23 * 60 + 15     # 23:15 IST
-            slot2_name = "Standard Evening Wind-Down"
-            slot3_name = "Standard Late-Night Peak"
-
         slots = [
-            (slot1_start, slot1_end, slot1_name),
-            (slot2_start, slot2_end, slot2_name),
-            (slot3_start, slot3_end, slot3_name),
+            (12 * 60 + 45, 14 * 60 + 15, "Afternoon Scroll Break (AI #1)", "ai_lyric"),
+            (18 * 60 + 28, 19 * 60 + 20, "Your Evening Prime Drop (6:30 PM Exact)", "user_upload"),
+            (20 * 60 + 15, 21 * 60 + 30, "Night Prime Scroll (AI #2)", "ai_lyric"),
+            (21 * 60 + 45, 23 * 60 + 30, "Late-Night Peak (AI #3)", "ai_lyric"),
         ]
         active_slot = None
-        for idx, (s_start, s_end, s_name) in enumerate(slots):
+        for idx, (s_start, s_end, s_name, s_type) in enumerate(slots):
             if s_start <= mins_now <= s_end:
-                active_slot = (idx, s_start, s_end, s_name)
+                active_slot = (idx, s_start, s_end, s_name, s_type)
                 break
 
         if active_slot is not None:
-            idx, s_start, s_end, s_name = active_slot
+            idx, s_start, s_end, s_name, s_type = active_slot
+            active_slot_idx = idx + 1
+            active_slot_type = s_type
             already_posted = any(
-                (parse_dt(p.get("published_at")) and (s_start - 30) <= (parse_dt(p.get("published_at")).hour * 60 + parse_dt(p.get("published_at")).minute) <= (s_end + 30))
+                (p.get("slot_index") == active_slot_idx)
+                or (
+                    parse_dt(p.get("published_at"))
+                    and (s_start - 5) <= (parse_dt(p.get("published_at")).hour * 60 + parse_dt(p.get("published_at")).minute) <= (s_end + 5)
+                )
                 for p in today_posts
             )
             if already_posted:
                 next_name = slots[idx + 1][2] if idx + 1 < len(slots) else "Tomorrow Afternoon"
-                log(f"✅ {s_name} Reel already published today ({today_str}). Next slot: {next_name} ({len(today_posts)}/3 daily).")
+                log(f"✅ {s_name} already published today ({today_str}). Next slot: {next_name} ({len(today_posts)}/4 daily).")
                 return True
-            if len(today_posts) >= 3:
-                log(f"✅ Daily safe cap reached (3/3 Reels published on {today_str}). Protecting account health.")
+            if len(today_posts) >= 4:
+                log(f"✅ Daily 4/4 safe cap reached ({today_str}). Protecting account health.")
                 return True
-            log(f"🎯 Slot {idx + 1}/3 ({s_name}) active ({now.strftime('%H:%M')} IST). Proceeding to dispatch...")
+            log(f"🎯 Slot {active_slot_idx}/4 ({s_name}) active ({now.strftime('%H:%M')} IST). Proceeding...")
         else:
             sched_str = " | ".join(
-                f"Slot {i+1}: {s//60:02d}:{s%60:02d}–{e//60:02d}:{e%60:02d} IST"
-                for i, (s, e, _) in enumerate(slots)
+                f"S{i+1}({t[:2].upper()}): {s//60:02d}:{s%60:02d}–{e//60:02d}:{e%60:02d} IST"
+                for i, (s, e, _, t) in enumerate(slots)
             )
             log(
-                f"⏳ Current time ({now.strftime('%H:%M')} IST, Season: {season}) is outside peak audience publishing windows "
-                f"({sched_str}). Aborting off-hours dispatch to protect organic reach."
+                f"⏳ Current time ({now.strftime('%H:%M')} IST) is outside 4 daily publishing windows "
+                f"({sched_str}). Aborting off-hours dispatch."
             )
             return False
+
+        if active_slot_type == "user_upload" and not user_queue:
+            log("⏸️ Slot 2 (18:30 IST) is reserved for YOUR video, and projects/user_uploads/ is empty. AI lyric reels stay untouched for Slots 1/3/4.")
+            return True
+        if active_slot_type == "ai_lyric" and not ai_queue:
+            log(f"⏸️ Slot {active_slot_idx} is an AI lyric slot, and no AI lyric reels are queued (preserving user upload for 18:30 IST).")
+            return True
 
     # -------------------------------------------------------------
     # ZERO-SUSPENSION BAN-SHIELD: Minimum 60-Minute Spacing Guard
@@ -272,8 +282,8 @@ def dispatch_next(force=False):
         except Exception as e:
             pass
 
-    next_file = queue_files[0]
-    log(f"📦 Processing queue item: {next_file.name}")
+    next_file = user_queue[0] if active_slot_type == "user_upload" and user_queue else (ai_queue[0] if ai_queue else queue_files[0])
+    log(f"📦 Processing queue item ({active_slot_type}): {next_file.name}")
 
     with open(next_file, "r") as f:
         data = json.load(f)
@@ -368,6 +378,9 @@ def dispatch_next(force=False):
     data["published_at"] = datetime.datetime.now(IST).isoformat()
     data["reel_url"] = reel_url
     data["media_id"] = media.pk
+    if active_slot_idx is not None:
+        data["slot_index"] = active_slot_idx
+    data.setdefault("slot_type", active_slot_type)
 
     # Companion Instagram Story Promo Card Dispatch (First 60-Minute Velocity Booster)
     try:
@@ -439,12 +452,13 @@ def dispatch_next(force=False):
     return True
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Vynox Daily Reel Dispatcher")
+    parser = argparse.ArgumentParser(description="Vynox Daily Reel Dispatcher (4/Day: 3 AI + 1 User at 18:30 Exact)")
     parser.add_argument("--force", action="store_true", help="Force dispatch regardless of time or today's quota")
+    parser.add_argument("--fast-exact", action="store_true", help="Skip pre-dispatch git pull for sub-second 18:30 exact firing")
     args = parser.parse_args()
 
     try:
-        dispatch_next(force=args.force)
+        dispatch_next(force=args.force, fast_exact=args.fast_exact)
     except Exception as e:
         log(f"💥 Error during daily dispatch: {e}")
         sys.exit(1)

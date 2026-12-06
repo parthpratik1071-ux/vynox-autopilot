@@ -2,11 +2,13 @@ name: Vynox Reels Booster
 
 on:
   schedule:
-    # Optimized for 7:30 PM & 9:45 PM IST releases (+10:30 AM morning recap):
-    # 05:00 UTC = 10:30 AM IST (morning recap)
-    # 15:00 UTC = 08:30 PM IST (boosts 7:30 PM reel +1 hr)
-    # 17:00 UTC = 10:30 PM IST (boosts 9:45 PM viral reel +45 min)
-    - cron: '0 5,15,17 * * *'
+    # Optimized for 4/day IST slots (after 13:05, 18:30, and 22:15 reels):
+    # 08:45 UTC = 14:15 IST (boosts Slot 1)
+    # 14:00 UTC = 19:30 IST (boosts 18:30 User Reel +1 hr)
+    # 17:30 UTC = 23:00 IST (boosts evening AI reels)
+    - cron: '45 8 * * *'
+    - cron: '0 14 * * *'
+    - cron: '30 17 * * *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -31,6 +33,8 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Check Kill Switch & Anti-Ban Jitter
         run: |
@@ -109,8 +113,10 @@ jobs:
           git add projects/reels_boosted.json projects/booster_cooldown.json projects/reel_analytics.json projects/fan_requests.json projects/hook_leaderboard.json projects/vynox_cockpit.html || true
           if ! git diff --cached --quiet; then
             git commit -m "chore(booster): update booster state, analytics & shield [skip ci]"
-            git pull --rebase --autostash origin main || true
-            git push origin HEAD:main || true
+            for i in 1 2 3; do
+              git pull --rebase --autostash origin main && git push origin HEAD:main && break
+              sleep 4
+            done
           else
             echo "No booster state changes to commit."
           fi

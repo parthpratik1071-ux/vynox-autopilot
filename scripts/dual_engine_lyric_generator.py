@@ -149,6 +149,111 @@ LYRIC_CATALOG = {
         ],
         "caption": "Nothing says I love you like your eyes... 🌙🕯️\n\nPrateek Kuhad — Co2.\nDual-3D Depth Parallax + lyric visual.\n\n#co2 #prateekkuhad #indieindia #lyricvideo #3dcinema #reelsindia #aestheticreels",
     },
+    "jhol": {
+        "slug": "jhol-maanu-annural-khalid",
+        "title": "Jhol — Maanu & Annural Khalid | Dual-3D Lyric Reel",
+        "song_title": "Jhol",
+        "artist": "Maanu & Annural Khalid",
+        "youtube_id": "-2RAq5o5pwc",
+        "start_sec": 158.8,
+        "duration": 29.5,
+        "fps": 30,
+        "accent_hex": 0xE8222A,
+        "scenes": ["courtyard_lantern", "moonlit_arch", "burning_palm"],
+        "loop_steps": [
+            {"t": 0.0, "flag": "1"},
+            {"t": 4.8, "flag": "2"},
+            {"t": 10.2, "flag": "3"},
+            {"t": 21.8, "flag": "4"},
+        ],
+        "sfx_cues": [
+            {"t": 0.15, "type": "bulb_click", "gain_db": -16},
+            {"t": 9.40, "type": "sub_swell", "dur": 0.8, "gain_db": -15},
+            {"t": 10.20, "type": "kick_impact", "gain_db": -14},
+            {"t": 21.80, "type": "tick_snap", "gain_db": -16},
+        ],
+        "beats": [
+            {"id": "j1", "start": 0.0, "end": 4.8, "mode": "mirror", "setup": "Meri khwaahish", "impact": "TU...", "impact_t": 1.6, "style": "crimson_mirror"},
+            {"id": "j2", "start": 4.8, "end": 7.6, "mode": "capsule", "setup": "Meri hasrat tu,", "words": ["assi", "tere", "utte", "marde"], "impact_t": 5.5},
+            {"id": "j3", "start": 7.6, "end": 10.2, "mode": "capsule", "setup": "Te ban'de nahi", "words": ["kyun", "udte", "roz..."], "impact_t": 8.4},
+            {"id": "j4", "start": 10.2, "end": 13.8, "mode": "echo", "setup": "Chaand jaave,", "impact": "HUSN TE MARDE", "impact_t": 11.4, "style": "ivory_echo"},
+            {"id": "j5", "start": 13.8, "end": 17.6, "mode": "capsule", "setup": "Assi roz ke", "words": ["teri", "deed", "sajna..."], "impact_t": 15.0},
+            {"id": "j6", "start": 17.6, "end": 21.8, "mode": "capsule", "setup": "Sajna...", "words": ["haan", "tere", "hi", "jhol..."], "impact_t": 18.8},
+            {"id": "j7", "start": 21.8, "end": 26.2, "mode": "mirror", "setup": "Te nachde saare,", "impact": "TERE HI JHOL", "impact_t": 23.0, "style": "crimson_mirror"},
+            {"id": "j8", "start": 26.2, "end": 29.5, "mode": "echo", "setup": "Tere pyaar ch...", "impact": "JHOL", "impact_t": 27.2, "style": "crimson_echo"},
+        ],
+        "caption": "Meri khwaahish tu... meri hasrat tu. 🕯️🥀✨\n\nMaanu & Annural Khalid — Jhol.\nDual-3D WebGL + Depth Parallax lyric reel.\n\n#jhol #maanu #annuralkhalid #cokestudio #lyricvideo #reelsindia #aestheticreels",
+    },
+    "gumaan": {
+        "slug": "gumaan-young-stunners",
+        "title": "Gumaan — Young Stunners | Dual-3D Lyric Reel",
+        "song_title": "Gumaan",
+        "artist": "Talha Anjum • Talhah Yunus • Jokhay",
+        "youtube_id": "jIQ0Dx-4peE",
+        "start_sec": 22.2,
+        "duration": 27.5,
+        "fps": 30,
+        "accent_hex": 0xE8222A,
+        "scenes": ["broken_mirror_room", "sleepless_chair", "skyline_starlight"],
+        "loop_steps": [
+            {"t": 0.0, "flag": "1"},
+            {"t": 3.0, "flag": "2"},
+            {"t": 11.2, "flag": "3"},
+            {"t": 22.6, "flag": "4"},
+        ],
+        "sfx_cues": [
+            {"t": 0.12, "type": "bulb_click", "gain_db": -16},
+            {"t": 10.40, "type": "sub_swell", "dur": 0.8, "gain_db": -15},
+            {"t": 11.20, "type": "kick_impact", "gain_db": -14},
+            {"t": 22.60, "type": "tick_snap", "gain_db": -16},
+        ],
+        "beats": [
+            {"id": "g1", "start": 0.0, "end": 3.0, "mode": "capsule", "setup": "Maafi talafi ki kaafi", "words": ["par", "aayi", "kaam", "nahi"], "impact_t": 1.2},
+            {"id": "g2", "start": 3.0, "end": 5.8, "mode": "mirror", "setup": "Ji aap woh leti", "impact": "MERA NAAM NAHI", "impact_t": 4.2, "style": "crimson_mirror"},
+            {"id": "g3", "start": 5.8, "end": 11.2, "mode": "capsule", "setup": "Just talking does not", "words": ["make", "the", "pain", "go"], "impact_t": 8.4},
+            {"id": "g4", "start": 11.2, "end": 14.6, "mode": "capsule", "setup": "Tu hi aag, tu hi", "words": ["uspe", "padti", "baarish"], "impact_t": 12.6},
+            {"id": "g5", "start": 14.6, "end": 18.6, "mode": "mirror", "setup": "Main woh khaali haveli", "impact": "TU AKELI WAARIS", "impact_t": 16.0, "style": "crimson_mirror"},
+            {"id": "g6", "start": 18.6, "end": 22.6, "mode": "capsule", "setup": "Tu hi chhaaon, tu hi dhoop", "words": ["rangon", "ke", "saath", "roop"], "impact_t": 19.8},
+            {"id": "g7", "start": 22.6, "end": 27.5, "mode": "echo", "setup": "Tu jitni khoobsurat,", "impact": "ZYADA DOOR", "impact_t": 24.4, "style": "ivory_echo"},
+        ],
+        "caption": "Tu hi aag, tu hi uspe padti baarish... 🥀🕯️\n\nYoung Stunners — Gumaan (Prod. Jokhay).\nDual-3D WebGL + Depth Parallax lyric reel.\n\n#gumaan #talhaanjum #youngstunners #desihiphop #dhh #lyricvideo #reelsindia",
+    },
+    "departure_lane": {
+        "slug": "departure-lane-talha-anjum",
+        "title": "Departure Lane — Talha Anjum | Dual-3D Lyric Reel",
+        "song_title": "Departure Lane",
+        "artist": "Talha Anjum • Umair",
+        "youtube_id": "UG6ziVK5ykY",
+        "start_sec": 110.0,
+        "duration": 30.0,
+        "fps": 30,
+        "accent_hex": 0xE8222A,
+        "scenes": ["diverging_roads", "skyline_starlight", "horizon_bridge"],
+        "loop_steps": [
+            {"t": 0.0, "flag": "1"},
+            {"t": 3.4, "flag": "2"},
+            {"t": 13.0, "flag": "3"},
+            {"t": 22.2, "flag": "4"},
+        ],
+        "sfx_cues": [
+            {"t": 0.12, "type": "bulb_click", "gain_db": -16},
+            {"t": 12.20, "type": "sub_swell", "dur": 0.8, "gain_db": -15},
+            {"t": 13.00, "type": "kick_impact", "gain_db": -14},
+            {"t": 22.20, "type": "tick_snap", "gain_db": -16},
+        ],
+        "beats": [
+            {"id": "d1", "start": 0.0, "end": 3.4, "mode": "capsule", "setup": "Sabar ka", "words": ["imtihaan", "na", "le"], "impact_t": 1.4},
+            {"id": "d2", "start": 3.4, "end": 6.4, "mode": "mirror", "setup": "Tu mere sabar ka", "impact": "INAAM TOH NAHI", "impact_t": 4.2, "style": "crimson_mirror"},
+            {"id": "d3", "start": 6.4, "end": 10.2, "mode": "capsule", "setup": "Kuch chhupa bhi le,", "words": ["kuch", "bata", "hi", "nahi"], "impact_t": 7.6},
+            {"id": "d4", "start": 10.2, "end": 13.0, "mode": "capsule", "setup": "Teri marzi mujhpe", "words": ["kar", "ayaan", "hi", "nahi"], "impact_t": 11.2},
+            {"id": "d5", "start": 13.0, "end": 16.2, "mode": "mirror", "setup": "Meri jaan, meri jaan", "impact": "YUN NA JA", "impact_t": 13.8, "style": "crimson_mirror"},
+            {"id": "d6", "start": 16.2, "end": 19.2, "mode": "capsule", "setup": "Abhi qarz hai", "words": ["tujhpe", "woh", "waada"], "impact_t": 17.2},
+            {"id": "d7", "start": 19.2, "end": 22.2, "mode": "capsule", "setup": "Meri jaan mujhe", "words": ["kya", "hi", "pata", "tha"], "impact_t": 20.2},
+            {"id": "d8", "start": 22.2, "end": 25.4, "mode": "echo", "setup": "Rang badle yeh", "impact": "KAISE AASMAAN", "impact_t": 23.2, "style": "ivory_echo"},
+            {"id": "d9", "start": 25.4, "end": 30.0, "mode": "mirror", "setup": "Meri jaan, meri jaan", "impact": "YUN NA JA", "impact_t": 26.6, "style": "crimson_echo"},
+        ],
+        "caption": "Abhi qarz hai tujhpe woh waada... meri jaan yun na ja. 🛫🥀\n\nTalha Anjum — Departure Lane (Prod. Umair).\nDual-3D WebGL + Depth Parallax lyric reel.\n\n#departurelane #talhaanjum #umair #desihiphop #dhh #lyricvideo #reelsindia",
+    },
 }
 
 
@@ -969,6 +1074,7 @@ def produce_track(track_key: str, force: bool = False) -> Path | None:
     q_file = queue_dir / f"{today}_{existing_idx:02d}_{track['slug'].replace('-', '_')}.json"
     q_payload = {
         "title": track["title"],
+        "slot_type": "ai_lyric",
         "song_title": track["song_title"],
         "artist": track["artist"],
         "video_path": str(out_mp4.relative_to(REPO_ROOT)),
@@ -996,12 +1102,20 @@ def main():
 
     queue_dir = REPO_ROOT / "projects" / "queue"
     queued_files = list(queue_dir.glob("*.json")) if queue_dir.exists() else []
-    queued_slugs = " ".join(p.stem.lower() for p in queued_files)
+    ai_queued_files = []
+    for qf in queued_files:
+        try:
+            qd = json.loads(qf.read_text(encoding="utf-8"))
+        except Exception:
+            qd = {}
+        if qd.get("slot_type", "ai_lyric") != "user_upload":
+            ai_queued_files.append(qf)
+    queued_slugs = " ".join(p.stem.lower() for p in ai_queued_files)
 
     if args.top_up > 0:
-        needed = max(0, args.top_up - len(queued_files))
+        needed = max(0, args.top_up - len(ai_queued_files))
         if needed == 0:
-            print(f"Queue already has {len(queued_files)}/{args.top_up} reels ready.")
+            print(f"AI queue already has {len(ai_queued_files)}/{args.top_up} lyric reels ready.")
             return
         target = needed
     else:
