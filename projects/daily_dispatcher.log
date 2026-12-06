@@ -369,3 +369,12 @@
 [2026-12-06 13:06:14] 📊 Remaining queued items: 1
 [2026-12-06 13:06:34] ☁️ Synced queue and archive state to origin/main.
 [2026-12-06 14:31:21] ⏳ Current time (14:31 IST) is outside 4 daily publishing windows (S1(AI): 12:45–14:15 IST | S2(US): 18:28–19:20 IST | S3(AI): 20:15–21:30 IST | S4(AI): 21:45–23:30 IST). Aborting off-hours dispatch.
+[2026-12-06 19:56:06] 📦 Processing queue item (user_upload): 2026-12-06_00_user_01_leaf_skit_final.json
+[2026-12-06 19:56:06] 🎬 Uploading video: /home/runner/work/vynox-autopilot/vynox-autopilot/projects/user_uploads/staged/2026-12-06_145106_leaf_skit_final.mp4
+[2026-12-06 19:56:37] ✅ Reel posted successfully: https://www.instagram.com/reel/DgnELjVzk9r/
+[2026-12-06 19:56:37] 🎨 Rendering high-aesthetic glassmorphic Story Promo Card for 'Nonchalant Leaf'...
+[2026-12-06 19:56:38] 📸 Publishing companion Story Promo Card (story_card.jpg) to Instagram Stories...
+[2026-12-06 19:56:51] ✅ Story Promo Card live on Instagram Stories! (ID: 4046221462242167878)
+[2026-12-06 19:56:51] ℹ️ YouTube Shorts cross-posting skipped (YOUTUBE_AUTH_FAILED)
+[2026-12-06 19:56:51] 📁 Archived record to: 2026-12-06_2026-12-06_00_user_01_leaf_skit_final.json
+[2026-12-06 19:56:51] 📊 Remaining queued items: 3
