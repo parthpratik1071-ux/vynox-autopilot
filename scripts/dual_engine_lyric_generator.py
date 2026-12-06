@@ -64,8 +64,8 @@ LYRIC_CATALOG = {
             {"t": 22.80, "type": "kick_impact", "gain_db": -15},
         ],
         "beats": [
-            {"id": "c1", "start": 0.0, "end": 3.0, "mode": "capsule", "setup": "Step 1 · Stakes", "words": ["Jaana", "teri", "yaadein", "sone", "nahi", "deti"], "impact_t": 0.3},
-            {"id": "c2", "start": 3.0, "end": 6.0, "mode": "capsule", "setup": "Step 2 · Question", "words": ["Kab", "ho", "jaata", "hai", "savera..."], "impact_t": 3.4},
+            {"id": "c1", "start": 0.0, "end": 3.0, "mode": "capsule", "setup": "Raat ka yeh aalam...", "words": ["Jaana", "teri", "yaadein", "sone", "nahi", "deti"], "impact_t": 0.3},
+            {"id": "c2", "start": 3.0, "end": 6.0, "mode": "capsule", "setup": "Lete-lete is bistar pe...", "words": ["Kab", "ho", "jaata", "hai", "savera..."], "impact_t": 3.3},
             {"id": "c3", "start": 6.0, "end": 9.0, "mode": "mirror", "setup": "Mujhe nahi pata", "impact": "MAT POOCHO NA", "impact_t": 6.2, "style": "crimson_mirror"},
             {"id": "c4", "start": 9.0, "end": 12.0, "mode": "capsule", "setup": "Khwaab poore karne ko", "words": ["sab", "kho", "dunga..."], "impact_t": 9.3},
             {"id": "c5", "start": 12.0, "end": 15.0, "mode": "mirror", "setup": "Pehle hi sab kho chuka hoon", "impact": "KYA KHAAK KHO DUNGA", "impact_t": 12.3, "style": "crimson_mirror"},
@@ -78,65 +78,69 @@ LYRIC_CATALOG = {
     },
     "sajde": {
         "slug": "sajde-faheem-abdullah",
-        "title": "Sajde — Faheem Abdullah | Dual-3D Dopamine Loop Lyric Reel",
+        "title": "Sajde — Faheem Abdullah | Dual-3D Lyric Reel",
         "song_title": "Sajde",
         "artist": "Faheem Abdullah & Huzaif Nazar",
         "youtube_id": "t9dUiCYJpiw",
-        "start_sec": 56.0,
-        "duration": 24.0,
+        "start_sec": 51.8,
+        "duration": 30.0,
         "fps": 30,
         "accent_hex": 0xE8222A,
         "plate_theme": "courtyard_lantern",
         "loop_steps": [
-            {"t": 0.0, "flag": "STAKES", "label": "01 SILENCE"},
-            {"t": 4.0, "flag": "QUESTION", "label": "02 WHY WAIT?"},
-            {"t": 10.0, "flag": "TWIST ?", "label": "03 THE DROP"},
-            {"t": 18.0, "flag": "RE-HOOK", "label": "04 PRAYER"},
+            {"t": 0.0, "flag": "1"},
+            {"t": 3.8, "flag": "2"},
+            {"t": 7.6, "flag": "3"},
+            {"t": 19.6, "flag": "4"},
         ],
         "sfx_cues": [
             {"t": 0.15, "type": "bulb_click", "gain_db": -16},
-            {"t": 9.10, "type": "sub_swell", "dur": 0.9, "gain_db": -15},
-            {"t": 10.00, "type": "kick_impact", "gain_db": -14},
-            {"t": 18.00, "type": "tick_snap", "gain_db": -16},
+            {"t": 6.70, "type": "sub_swell", "dur": 0.9, "gain_db": -15},
+            {"t": 7.60, "type": "kick_impact", "gain_db": -14},
+            {"t": 19.60, "type": "tick_snap", "gain_db": -16},
         ],
         "beats": [
-            {"id": "s1", "start": 0.0, "end": 5.0, "mode": "capsule", "setup": "Raaton ki khamoshi mein", "words": ["dil", "karta", "hai", "sajde"], "impact_t": 0.5},
-            {"id": "s2", "start": 5.0, "end": 10.0, "mode": "capsule", "setup": "Tere naam ki", "words": ["har", "dua", "maangi", "maine"], "impact_t": 5.4},
-            {"id": "s3", "start": 10.0, "end": 15.0, "mode": "mirror", "setup": "Aankhon mein chhupe", "impact": "SAJDE", "impact_t": 10.4, "style": "crimson_mirror"},
-            {"id": "s4", "start": 15.0, "end": 20.0, "mode": "echo", "setup": "Bin bole samajh le", "impact": "KHAMOSHI", "impact_t": 15.4, "style": "ivory_echo"},
-            {"id": "s5", "start": 20.0, "end": 24.0, "mode": "mirror", "setup": "Phir bhi tere liye", "impact": "SAJDE...", "impact_t": 20.4, "style": "crimson_mirror"},
+            {"id": "s1", "start": 0.0, "end": 3.8, "mode": "capsule", "setup": "Dil ki khamoshi...", "words": ["Isliye..."], "impact_t": 0.4},
+            {"id": "s2", "start": 3.8, "end": 7.6, "mode": "capsule", "setup": "Bina kahe woh", "words": ["gaya", "mujhe", "chhod", "kar..."], "impact_t": 4.1},
+            {"id": "s3", "start": 7.6, "end": 13.6, "mode": "mirror", "setup": "Zaaya sapne, zaaya apne", "impact": "ZAAYA MERI ZINDAGI", "impact_t": 9.8, "style": "crimson_mirror"},
+            {"id": "s4", "start": 13.6, "end": 19.6, "mode": "echo", "setup": "Zaaya sapne, zaaya apne", "impact": "MERI HAR KHUSHI", "impact_t": 15.8, "style": "ivory_echo"},
+            {"id": "s5", "start": 19.6, "end": 25.4, "mode": "mirror", "setup": "Zaaya sapne, zaaya apne", "impact": "ZAAYA CHAAHATEIN", "impact_t": 21.8, "style": "crimson_mirror"},
+            {"id": "s6", "start": 25.4, "end": 30.0, "mode": "echo", "setup": "Zaaya sapne, zaaya apne", "impact": "HAR KHUSHI HAI...", "impact_t": 27.2, "style": "crimson_echo"},
         ],
-        "caption": "Raaton ki khamoshi mein... har dua tere naam. 🕯️🥀✨\n\nFaheem Abdullah & Huzaif Nazar — Sajde.\nDual-3D WebGL + Depth Parallax lyric experience.\n\nWhich song next? Drop it below 👇\n\n#sajde #faheemabdullah #3dlyricvideo #hindisongs #aestheticreels #reelsindia #trendingreels",
+        "caption": "Zaaya sapne, zaaya apne... zaaya meri zindagi hai. 🕯️🥀✨\n\nFaheem Abdullah & Huzaif Nazar — Sajde.\nDual-3D WebGL + Depth Parallax lyric experience.\n\nWhich song next? Drop it below 👇\n\n#sajde #faheemabdullah #3dlyricvideo #hindisongs #aestheticreels #reelsindia #trendingreels",
     },
     "co2": {
         "slug": "co2-prateek-kuhad",
-        "title": "Co2 — Prateek Kuhad | Dual-3D Dopamine Loop Lyric Reel",
+        "title": "Co2 — Prateek Kuhad | Dual-3D Lyric Reel",
         "song_title": "Co2",
         "artist": "Prateek Kuhad",
-        "youtube_id": "U2SVMV0cE98",
-        "start_sec": 34.0,
-        "duration": 24.0,
+        "youtube_id": "U2SVCCENLjE",
+        "start_sec": 27.0,
+        "duration": 29.0,
         "fps": 30,
         "accent_hex": 0xE8222A,
         "plate_theme": "midnight_sleepless",
         "loop_steps": [
-            {"t": 0.0, "flag": "STAKES", "label": "01 DISTANCE"},
-            {"t": 4.5, "flag": "QUESTION", "label": "02 WHY NOW?"},
-            {"t": 10.5, "flag": "TWIST ?", "label": "03 CONFESSION"},
-            {"t": 18.0, "flag": "RE-HOOK", "label": "04 CLOSER"},
+            {"t": 0.0, "flag": "1"},
+            {"t": 5.0, "flag": "2"},
+            {"t": 9.0, "flag": "3"},
+            {"t": 20.8, "flag": "4"},
         ],
         "sfx_cues": [
             {"t": 0.15, "type": "bulb_click", "gain_db": -16},
-            {"t": 9.60, "type": "sub_swell", "dur": 0.9, "gain_db": -16},
-            {"t": 10.50, "type": "kick_impact", "gain_db": -15},
+            {"t": 8.10, "type": "sub_swell", "dur": 0.9, "gain_db": -16},
+            {"t": 9.00, "type": "kick_impact", "gain_db": -15},
         ],
         "beats": [
-            {"id": "p1", "start": 0.0, "end": 5.5, "mode": "capsule", "setup": "When I look", "words": ["into", "your", "eyes"], "impact_t": 0.5},
-            {"id": "p2", "start": 5.5, "end": 10.5, "mode": "capsule", "setup": "Nothing else", "words": ["comes", "close", "to", "you"], "impact_t": 6.0},
-            {"id": "p3", "start": 10.5, "end": 16.5, "mode": "mirror", "setup": "Maybe you were the", "impact": "ONLY ONE", "impact_t": 10.9, "style": "crimson_mirror"},
-            {"id": "p4", "start": 16.5, "end": 24.0, "mode": "echo", "setup": "And I still", "impact": "BREATHE YOU IN", "impact_t": 17.0, "style": "ivory_echo"},
+            {"id": "p1", "start": 0.0, "end": 5.0, "mode": "capsule", "setup": "And nothing says I love you", "words": ["like", "your", "eyes"], "impact_t": 0.5},
+            {"id": "p2", "start": 5.0, "end": 9.0, "mode": "mirror", "setup": "Fill my lips with", "impact": "CARBON DIOXIDE", "impact_t": 5.6, "style": "crimson_mirror"},
+            {"id": "p3", "start": 9.0, "end": 12.8, "mode": "capsule", "setup": "I just wanna feel like", "words": ["I", "deserve", "you"], "impact_t": 9.4},
+            {"id": "p4", "start": 12.8, "end": 15.8, "mode": "echo", "setup": "'Cuz you", "impact": "DESERVE ME", "impact_t": 13.3, "style": "ivory_echo"},
+            {"id": "p5", "start": 15.8, "end": 20.8, "mode": "capsule", "setup": "What I'm missing, what I", "words": ["can", "never", "be"], "impact_t": 16.5},
+            {"id": "p6", "start": 20.8, "end": 25.0, "mode": "capsule", "setup": "I just wanna feel like", "words": ["I", "deserve", "you"], "impact_t": 21.2},
+            {"id": "p7", "start": 25.0, "end": 29.0, "mode": "mirror", "setup": "'Cuz you", "impact": "DESERVE ME", "impact_t": 25.6, "style": "crimson_mirror"},
         ],
-        "caption": "Nothing else comes close to you... 🌙🕯️\n\nPrateek Kuhad — Co2.\nDual-3D Depth Parallax + Dopamine Loop lyric visual.\n\n#co2 #prateekkuhad #indieindia #lyricvideo #3dcinema #reelsindia #aestheticreels",
+        "caption": "Nothing says I love you like your eyes... 🌙🕯️\n\nPrateek Kuhad — Co2.\nDual-3D Depth Parallax + lyric visual.\n\n#co2 #prateekkuhad #indieindia #lyricvideo #3dcinema #reelsindia #aestheticreels",
     },
 }
 
@@ -371,61 +375,6 @@ def sample_pingpong(frames: list[np.ndarray], idx: int) -> np.ndarray:
     return frames[pos]
 
 
-def draw_dopamine_hud(overlay_draw: ImageDraw.ImageDraw, t: float, dur: float, loop_steps: list[dict], fonts: dict):
-    """Renders @many.talks.biz bottom Dopamine Loop progress scrubber + active milestone flag."""
-    y_bar = 1705
-    x0, x1 = 105, W - 105
-    bar_w = x1 - x0
-    prog = clamp(t / max(0.1, dur), 0.0, 1.0)
-
-    # Track line
-    overlay_draw.line([(x0, y_bar), (x1, y_bar)], fill=(70, 72, 82, 190), width=4)
-    cur_x = int(x0 + bar_w * prog)
-    overlay_draw.line([(x0, y_bar), (cur_x, y_bar)], fill=(244, 240, 236, 245), width=5)
-
-    # Tick marks for all milestones; only render badges for ACTIVE and NEXT UPCOMING (zero overlap!)
-    active_step = loop_steps[0]
-    next_step = None
-    for idx, step in enumerate(loop_steps):
-        if t >= float(step["t"]):
-            active_step = step
-            next_step = loop_steps[idx + 1] if idx + 1 < len(loop_steps) else None
-        sx = int(x0 + bar_w * clamp(float(step["t"]) / dur, 0.0, 0.96))
-        is_reached = t >= float(step["t"])
-        tick_col = (248, 244, 240, 235) if is_reached else (110, 112, 124, 180)
-        overlay_draw.line([(sx, y_bar - 16), (sx, y_bar + 4)], fill=tick_col, width=3)
-
-    to_draw = [(active_step, False)]
-    if next_step is not None:
-        nx_active = int(x0 + bar_w * clamp(float(active_step["t"]) / dur, 0.0, 0.96))
-        nx_next = int(x0 + bar_w * clamp(float(next_step["t"]) / dur, 0.0, 0.96))
-        # Offset vertically if flags are very close on the timeline
-        to_draw.append((next_step, abs(nx_next - nx_active) < 155))
-
-    for idx_b, (step, stagger_up) in enumerate(to_draw):
-        is_next = idx_b == 1
-        sx = int(x0 + bar_w * clamp(float(step["t"]) / dur, 0.0, 0.96))
-        flag_txt = step["flag"]
-        bb = overlay_draw.textbbox((0, 0), flag_txt, font=fonts["hud_xs"])
-        fw, fh = bb[2] - bb[0], bb[3] - bb[1]
-        bx = clamp(sx - fw // 2 - 12, x0, x1 - fw - 24)
-        by = (y_bar - fh - 74) if stagger_up else (y_bar - fh - 34)
-        col = (242, 46, 52, 245) if is_next else (244, 240, 236, 235)
-        bg_c = (210, 26, 34, 238) if is_next else (22, 22, 28, 230)
-        overlay_draw.rounded_rectangle([(bx, by), (bx + fw + 24, by + fh + 14)], radius=8, fill=bg_c, outline=col, width=2)
-        overlay_draw.text((bx + 12, by + 5), flag_txt, font=fonts["hud_xs"], fill=(252, 248, 244, 250))
-
-    # Scrubber thumb glow circle
-    overlay_draw.ellipse([(cur_x - 11, y_bar - 11), (cur_x + 11, y_bar + 11)], fill=(255, 252, 248, 255), outline=(235, 34, 42, 240), width=3)
-
-    # Timecode & current Dopamine Loop step badge
-    tc = f"{int(t // 60)}:{int(t % 60):02d} / {int(dur // 60)}:{int(dur % 60):02d}"
-    overlay_draw.text((x0, y_bar + 22), tc, font=fonts["hud_sm"], fill=(195, 195, 205, 220))
-    lbl = active_step["label"]
-    lbb = overlay_draw.textbbox((0, 0), lbl, font=fonts["hud_sm"])
-    overlay_draw.text((x1 - (lbb[2] - lbb[0]), y_bar + 22), lbl, font=fonts["hud_sm"], fill=(235, 78, 84, 235))
-
-
 def render_lyric_overlay(base_rgb: np.ndarray, t: float, dur: float, track: dict, fonts: dict) -> np.ndarray:
     overlay = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
@@ -531,9 +480,8 @@ def render_lyric_overlay(base_rgb: np.ndarray, t: float, dur: float, track: dict
                     grad = np.linspace(0.32, 0.0, rh, dtype=np.float32)[:, None]
                     arr[:, :, 3] = (arr[:, :, 3].astype(np.float32) * grad * imp_vis).astype(np.uint8)
                     overlay.alpha_composite(Image.fromarray(arr, "RGBA"), ((W - rw) // 2, line_y + 4))
+        # Clean lyric-only compositing (invisible Dopamine Loop pacing through 3D visuals & beat cuts — zero meta labels)
         break
-
-    draw_dopamine_hud(draw, t, dur, track["loop_steps"], fonts)
 
     ov = np.array(overlay, dtype=np.float32)
     alpha = ov[:, :, 3:4] / 255.0
@@ -722,7 +670,12 @@ def produce_track(track_key: str, force: bool = False) -> Path | None:
     queue_dir = REPO_ROOT / "projects" / "queue"
     queue_dir.mkdir(parents=True, exist_ok=True)
     today = datetime.datetime.now(IST).date().isoformat()
-    existing_idx = len(list(queue_dir.glob(f"{today}_*.json"))) + 1
+    existing_nums = [
+        int(p.stem.split("_")[1])
+        for p in queue_dir.glob(f"{today}_*.json")
+        if len(p.stem.split("_")) > 1 and p.stem.split("_")[1].isdigit()
+    ]
+    existing_idx = max(existing_nums, default=0) + 1
     q_file = queue_dir / f"{today}_{existing_idx:02d}_{track['slug'].replace('-', '_')}.json"
     q_payload = {
         "title": track["title"],
@@ -740,9 +693,10 @@ def produce_track(track_key: str, force: bool = False) -> Path | None:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Dual-Engine Dopamine Loop Lyric Reel Generator")
+    parser = argparse.ArgumentParser(description="Dual-Engine Dopamine Loop Lyric Reel Generator (Lyric Videos Only)")
     parser.add_argument("--song", choices=list(LYRIC_CATALOG.keys()), help="Specific catalog song key")
-    parser.add_argument("--auto-daily", type=int, default=0, help="Generate up to N non-duplicate lyric reels for daily queue")
+    parser.add_argument("--auto-daily", type=int, default=0, help="Generate up to N non-duplicate lyric reels")
+    parser.add_argument("--top-up", type=int, default=0, help="Ensure projects/queue/ holds at least N lyric reels")
     parser.add_argument("--force", action="store_true", help="Allow regenerating even if song exists in duplicate registry")
     args = parser.parse_args()
 
@@ -750,15 +704,29 @@ def main():
         produce_track(args.song, force=args.force)
         return
 
-    target = max(1, args.auto_daily) if args.auto_daily > 0 else 1
+    queue_dir = REPO_ROOT / "projects" / "queue"
+    queued_files = list(queue_dir.glob("*.json")) if queue_dir.exists() else []
+    queued_slugs = " ".join(p.stem.lower() for p in queued_files)
+
+    if args.top_up > 0:
+        needed = max(0, args.top_up - len(queued_files))
+        if needed == 0:
+            print(f"Queue already has {len(queued_files)}/{args.top_up} reels ready.")
+            return
+        target = needed
+    else:
+        target = max(1, args.auto_daily) if args.auto_daily > 0 else 1
+
     done = 0
-    for key in LYRIC_CATALOG:
+    for key, trk in LYRIC_CATALOG.items():
         if done >= target:
             break
+        if trk["slug"].replace("-", "_") in queued_slugs and not args.force:
+            continue
         q = produce_track(key, force=args.force)
         if q:
             done += 1
-    print(f"Batch complete: produced {done}/{target} Dual-Engine Dopamine-Loop lyric reels.")
+    print(f"Batch complete: produced {done}/{target} Dual-Engine lyric reels.")
 
 
 if __name__ == "__main__":
