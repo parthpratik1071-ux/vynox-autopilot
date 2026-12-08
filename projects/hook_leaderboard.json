@@ -14,7 +14,7 @@
   "winner:romantic_lofi": {
     "niche": "romantic_lofi",
     "runs": 6,
-    "avg_engagement_pct": 2.61,
+    "avg_engagement_pct": 2.73,
     "best_views": 1825,
     "best_hook": "Which frame hit the hardest? Drop it below! 🖤✨",
     "media_scores": {
@@ -23,9 +23,9 @@
       "4037552235025909340": 5.64,
       "4040402316896807513": 0.0,
       "4040452659685063672": 2.76,
-      "4046962479707606459": 2.88
+      "4046962479707606459": 3.6
     },
-    "updated_at": "2026-12-08T10:10:17.148788+05:30"
+    "updated_at": "2026-12-08T11:20:42.745695+05:30"
   },
   "winner:general": {
     "niche": "general",
