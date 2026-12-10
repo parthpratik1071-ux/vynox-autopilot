@@ -1,41 +1,24 @@
 {
-  "schedule_version": "5.0.0",
+  "schedule_version": "6.0.0",
   "timezone": "Asia/Kolkata (IST)",
-  "daily_quota": 3,
+  "daily_quota": 1,
   "composition": {
-    "ai_2d_lyric": "1-2 per day (Early 2D Sunset Anime)",
-    "ai_3d_lyric": "1-2 per day (Dual-Engine 3D)"
+    "strategy": "1 high-retention 15-22s Reel/day alternating Early 2D Sunset Anime <-> Dual-Engine 3D",
+    "ai_2d_lyric": "Even days (or whenever previous post was 3D)",
+    "ai_3d_lyric": "Odd days (or whenever previous post was 2D)"
   },
   "genre_lock": "LYRIC_VIDEOS_ONLY",
-  "min_spacing_minutes": 60,
+  "min_spacing_minutes": 180,
   "season": "WINTER",
   "daily_slots": [
     {
       "slot_index": 1,
-      "slot_name": "Afternoon Scroll Break (2D Sunset Lyric #1)",
-      "slot_type": "ai_2d_lyric",
-      "exact_ist": "13:05",
-      "ist_time": "12:30 - 15:00 IST",
-      "utc_time": "07:00 - 09:30 UTC",
-      "crons": ["19 7 * * *", "49 7 * * *"]
-    },
-    {
-      "slot_index": 2,
-      "slot_name": "Night Prime Scroll (3D Dual-Engine Lyric #2)",
-      "slot_type": "ai_3d_lyric",
+      "slot_name": "Proven Night Prime Peak (Alternating 2D Sunset / 3D Lyric)",
+      "slot_type": "ai_auto_alternate",
       "exact_ist": "20:30",
-      "ist_time": "19:30 - 21:44 IST",
-      "utc_time": "14:00 - 16:14 UTC",
-      "crons": ["17 14 * * *", "47 14 * * *", "7 15 * * *"]
-    },
-    {
-      "slot_index": 3,
-      "slot_name": "Late-Night Peak (Balanced 2D/3D Lyric #3)",
-      "slot_type": "ai_lyric",
-      "exact_ist": "22:15",
-      "ist_time": "21:45 - 23:50 IST",
-      "utc_time": "16:15 - 18:20 UTC",
-      "crons": ["23 16 * * *", "53 16 * * *", "23 17 * * *"]
+      "ist_time": "19:30 - 23:00 IST",
+      "utc_time": "14:00 - 17:30 UTC",
+      "crons": ["17 14 * * *", "47 14 * * *", "7 15 * * *", "37 15 * * *"]
     }
   ]
 }

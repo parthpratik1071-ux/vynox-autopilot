@@ -140,7 +140,7 @@ class AccountManager:
         recent_replies = self.load_history()
 
         # Own Accounts Exclusions (Prevents Pratik & Vynox from ever messaging each other)
-        MANAGED_ACCOUNTS = {"pratikparth_12", "vynox_00000", "35566427576", "16183885323"}
+        MANAGED_ACCOUNTS = {"pratikparth_12", "vynox_00000", "vynox.lyrics", "35566427576", "16183885323"}
         if self.username:
             MANAGED_ACCOUNTS.add(self.username.lower())
         if self.user_id:
@@ -432,7 +432,7 @@ def discover_accounts() -> list:
     # 1. Discover via environment variables
     env_mappings = [
         ("pratikparth_12", ["INSTA_SESSION_PRATIKPARTH_JSON", "INSTA_SESSION_PRATIKPARTH"]),
-        ("vynox_00000", ["INSTA_SESSION_JSON", "INSTA_SESSION_VYNOX_JSON", "INSTA_SESSION"])
+        ("vynox.lyrics", ["INSTA_SESSION_JSON", "INSTA_SESSION_VYNOX_JSON", "INSTA_SESSION"])
     ]
 
     for identifier, keys in env_mappings:
@@ -456,7 +456,7 @@ def discover_accounts() -> list:
     # 2. Discover via local session files
     file_mappings = [
         ("pratikparth_12", SESSION_DIR / "insta_session_pratikparth_12.json"),
-        ("vynox_00000", SESSION_DIR / "insta_session.json")
+        ("vynox.lyrics", SESSION_DIR / "insta_session.json")
     ]
 
     existing_ids = {a.identifier for a in accounts}

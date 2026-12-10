@@ -44,6 +44,14 @@ except ImportError:
 _is_restriction_error = insta_local_post.is_restriction_error
 
 MOOD_HOOKS = {
+    "dhh_indie_lyrics": (
+        {"dhh", "talha", "anjum", "aleemrk", "gumaan", "jhol", "sajde", "co2", "departure", "cold hours", "young stunners", "maanu", "sunset", "lyric"},
+        [
+            "Which line hit the hardest? Drop it below 👇🥀",
+            "Save this for 2 AM & send to the person who owns this verse 🕯️",
+            "Drop the next song you want in 2D Sunset or Dark 3D 👇🔥",
+        ],
+    ),
     "crimson_manga": (
         {"sahiba", "saree", "payal", "manga", "bindi", "crimson", "gajra"},
         [
@@ -71,9 +79,9 @@ MOOD_HOOKS = {
 }
 
 DEFAULT_HOOKS = [
-    "Which frame hit the hardest? Drop it below! 🖤✨",
-    "Tag someone who needs to see this edit tonight 🥀💫",
-    "What story or song should we animate next? Comment below! 🎧👇",
+    "Which line hit the hardest at 2 AM? Drop it below 👇🥀",
+    "Send this to someone who needs to hear this tonight 🕯️✨",
+    "Drop the next song name you want visualised 👇🎶",
 ]
 
 REQUEST_KEYWORDS = ("next", "song", "track", "animate", "part 2", "please", "pls", "banao", "karo", "upload", "?")
@@ -160,7 +168,7 @@ def generate_smart_hook(caption: str, use_ai: bool = True, leaderboard_file: Pat
     if api_key and caption.strip():
         prompt = (
             "Write ONE ultra-short, natural Instagram Reel pinned comment (max 95 chars, 1-2 emojis) "
-            "from the creator @vynox_00000 to spark real fan replies about this Reel. "
+            "from the creator @vynox.lyrics to spark real fan replies about this Reel. "
             "Never beg for follows/likes, no hashtags, keep the vibe authentic to the caption:"
             f"{winner_hint}\n\n{caption[:500]}"
         )

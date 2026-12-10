@@ -48,7 +48,7 @@ IST = timezone(timedelta(hours=5, minutes=30))
 
 DEFAULT_CONFIG = {
     "version": "1.1.0",
-    "account": "vynox_00000",
+    "account": "vynox.lyrics",
     "links": {
         "wallpaper_link": "https://drive.google.com/drive/folders/1-vynox-4k-aesthetic-wallpapers?usp=sharing",
         "preset_link": "https://drive.google.com/drive/folders/1-vynox-creator-cc-presets?usp=sharing",
@@ -122,7 +122,7 @@ FAMILY_AND_FRIEND_TOKENS = {
     "paras_kumar_thakur", "palak", "palak_thakur", "thakur",
     "sarthak", "navneet", "jisan", "jishan", "tiwari", "arpit",
     "sharma", "shadox", "roxit", "rohit", "akap", "akash",
-    "pratikparth", "pratikparth_12", "vynox_00000",
+    "pratikparth", "pratikparth_12", "vynox_00000", "vynox.lyrics",
     "35566427576", "16183885323",
 }
 
@@ -397,7 +397,7 @@ def process_inbox(cl=None, dry_run=False, max_actions=3, include_requests=True) 
         cl = insta_local_post.get_client()
 
     my_user_id = str(cl.user_id)
-    my_username = str(getattr(cl, "username", "") or "vynox_00000")
+    my_username = str(getattr(cl, "username", "") or "vynox.lyrics")
     seen_ids = load_seen(SEEN_MESSAGES_FILE)
     following_set = get_account_following(cl, my_user_id)
 
@@ -592,7 +592,7 @@ def sweep_funnel_comments(cl=None, dry_run=False, max_actions=3) -> int:
         cl = insta_local_post.get_client()
 
     my_user_id = str(cl.user_id)
-    my_username = str(getattr(cl, "username", "") or "vynox_00000")
+    my_username = str(getattr(cl, "username", "") or "vynox.lyrics")
     processed_comments = load_seen(PROCESSED_COMMENTS_FILE)
     following_set = get_account_following(cl, my_user_id)
 

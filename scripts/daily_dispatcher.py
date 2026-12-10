@@ -208,15 +208,11 @@ def dispatch_next(force=False, fast_exact=False):
             except Exception:
                 pass
 
-        # 3 Daily Safe Spaced Slots (>= 60m cooldown enforced below), contiguous AI mix (2D Sunset + 3D Dual-Engine):
-        #   Slot 1 (12:30 - 15:00 IST | 13:05 cron): 2D Sunset Lyric (fallback 3D)
-        #   Slot 2 (19:30 - 21:44 IST | 20:30 cron): 3D Dual-Engine Lyric (fallback 2D)
-        #   Slot 3 (21:45 - 23:50 IST | 22:15 & 23:05 catchup): Auto-Balanced 2D/3D Lyric
+        # 1 High-Impact Reel/Day at Proven Peak Window (19:30 - 23:00 IST | 20:30 local cron):
+        # Automatically alternates 2D Sunset Anime <-> 3D Dual-Engine across consecutive days
         mins_now = now.hour * 60 + now.minute
         slots = [
-            (12 * 60 + 30, 15 * 60 + 0, "Afternoon Scroll Break (2D Sunset #1)", "ai_lyric"),
-            (19 * 60 + 30, 21 * 60 + 44, "Night Prime Scroll (3D Dual-Engine #2)", "ai_lyric"),
-            (21 * 60 + 45, 23 * 60 + 50, "Late-Night Peak (Balanced 2D/3D #3)", "ai_lyric"),
+            (19 * 60 + 30, 23 * 60 + 0, "Prime Night Peak (Alternating 2D Sunset / 3D)", "ai_lyric"),
         ]
         active_slot = None
         for idx, (s_start, s_end, s_name, s_type) in enumerate(slots):
@@ -228,37 +224,19 @@ def dispatch_next(force=False, fast_exact=False):
             idx, s_start, s_end, s_name, s_type = active_slot
             active_slot_idx = idx + 1
             active_slot_type = s_type
-            ai_posted_today = sum(1 for p in today_posts if p.get("slot_type", "ai_lyric") != "user_upload")
-            if ai_posted_today >= 3 and not user_queue:
-                log(f"✅ Daily 3/3 safe cap reached ({today_str}). Protecting account health.")
+            if len(today_posts) >= 1 and not user_queue:
+                log(f"✅ Daily 1/1 Peak Reel already published today ({today_str}). Protecting reach & consistency.")
                 return True
-            already_posted = any(
-                (p.get("slot_index") == active_slot_idx and p.get("slot_type", "ai_lyric") != "user_upload")
-                or (
-                    parse_dt(p.get("published_at"))
-                    and p.get("slot_type", "ai_lyric") != "user_upload"
-                    and s_start <= (parse_dt(p.get("published_at")).hour * 60 + parse_dt(p.get("published_at")).minute) <= s_end
-                )
-                for p in today_posts
-            )
-            if already_posted and not (active_slot_idx == 3 and ai_posted_today < 3 and ai_queue):
-                next_name = slots[idx + 1][2] if idx + 1 < len(slots) else "Tomorrow Afternoon"
-                log(f"✅ {s_name} already published today ({today_str}). Next slot: {next_name} ({ai_posted_today}/3 daily).")
-                return True
-            log(f"🎯 Slot {active_slot_idx}/3 ({s_name}) active ({now.strftime('%H:%M')} IST). Proceeding...")
+            log(f"🎯 Daily Peak Slot ({s_name}) active ({now.strftime('%H:%M')} IST). Proceeding...")
         else:
-            sched_str = " | ".join(
-                f"S{i+1}: {s//60:02d}:{s%60:02d}–{e//60:02d}:{e%60:02d} IST"
-                for i, (s, e, _, _) in enumerate(slots)
-            )
             log(
-                f"⏳ Current time ({now.strftime('%H:%M')} IST) is outside 3 daily publishing windows "
-                f"({sched_str}). Aborting off-hours dispatch."
+                f"⏳ Current time ({now.strftime('%H:%M')} IST) is outside daily peak window "
+                f"(19:30–23:00 IST). Aborting off-hours dispatch to maximize organic reach."
             )
             return False
 
         if not ai_queue and not user_queue:
-            log(f"⏸️ No queued Reels available for Slot {active_slot_idx}.")
+            log("⏸️ No queued Reels available for today's 20:30 peak slot.")
             return True
 
     # -------------------------------------------------------------
@@ -278,7 +256,7 @@ def dispatch_next(force=False, fast_exact=False):
                     if 0 <= diff_mins < MIN_SAFE_MINUTES:
                         remaining = int(MIN_SAFE_MINUTES - diff_mins)
                         log(
-                            f"🛡️ ZERO-SUSPENSION BAN-SHIELD ACTIVE: Safe cooldown enforced to protect @vynox_00000. "
+                            f"🛡️ ZERO-SUSPENSION BAN-SHIELD ACTIVE: Safe cooldown enforced to protect @vynox.lyrics. "
                             f"Last Reel was posted {int(diff_mins)} min ago ({last_record.get('title', 'Unknown')}). "
                             f"Please wait {remaining} more minutes before dispatching another Reel."
                         )
@@ -288,21 +266,21 @@ def dispatch_next(force=False, fast_exact=False):
 
     if user_queue:
         next_file = user_queue[0]
-    elif active_slot_idx == 1:
-        next_file = ai_2d_queue[0] if ai_2d_queue else (ai_queue[0] if ai_queue else queue_files[0])
-    elif active_slot_idx == 2:
-        next_file = ai_3d_queue[0] if ai_3d_queue else (ai_queue[0] if ai_queue else queue_files[0])
-    elif active_slot_idx == 3:
-        c2d = sum(1 for p in today_posts if p.get("slot_type") == "ai_2d_lyric" or p.get("render_style") == "2d_aep")
-        c3d = sum(1 for p in today_posts if p.get("slot_type") in ("ai_3d_lyric", "ai_lyric") or p.get("render_style") == "3d_dual")
-        if c2d < c3d and ai_2d_queue:
-            next_file = ai_2d_queue[0]
-        elif ai_3d_queue:
+    else:
+        # Alternate 2D Sunset <-> 3D Dual-Engine across days based on last archived post
+        last_was_2d = False
+        if recent_archives:
+            try:
+                lr = json.loads(recent_archives[0].read_text(encoding="utf-8"))
+                last_was_2d = lr.get("slot_type") == "ai_2d_lyric" or lr.get("render_style") == "2d_aep"
+            except Exception:
+                pass
+        if last_was_2d and ai_3d_queue:
             next_file = ai_3d_queue[0]
+        elif (not last_was_2d) and ai_2d_queue:
+            next_file = ai_2d_queue[0]
         else:
             next_file = ai_queue[0] if ai_queue else queue_files[0]
-    else:
-        next_file = ai_queue[0] if ai_queue else queue_files[0]
     log(f"📦 Processing queue item ({active_slot_type}): {next_file.name}")
 
     with open(next_file, "r") as f:
@@ -412,7 +390,7 @@ def dispatch_next(force=False, fast_exact=False):
             title=data.get("song_title") or data.get("title", ""),
             artist=data.get("artist", ""),
             lyric=first_lyric,
-            handle="@vynox_00000"
+            handle="@vynox.lyrics"
         )
 
         if story_card_path and story_card_path.exists():

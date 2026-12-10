@@ -2,18 +2,11 @@ name: Daily Instagram Reel Publisher
 
 on:
   schedule:
-    # Off-peak UTC minutes staggered across all 3 daily slots:
-    # Slot 1 (AI #1 2D Sunset - 12:30-15:00 IST / 07:19 & 07:49 UTC):
-    - cron: '19 7 * * *'
-    - cron: '49 7 * * *'
-    # Slot 2 (AI #2 3D Dual-Engine - 19:30-21:44 IST / 14:17, 14:47 & 15:07 UTC):
+    # 1 High-Impact Reel/Day in Proven Night Peak (19:30-23:00 IST / 14:17, 14:47, 15:07, 15:37 UTC):
     - cron: '17 14 * * *'
     - cron: '47 14 * * *'
     - cron: '7 15 * * *'
-    # Slot 3 (AI #3 Balanced 2D/3D - 21:45-23:50 IST / 16:23, 16:53 & 17:23 UTC):
-    - cron: '23 16 * * *'
-    - cron: '53 16 * * *'
-    - cron: '23 17 * * *'
+    - cron: '37 15 * * *'
   workflow_dispatch:
     inputs:
       force:

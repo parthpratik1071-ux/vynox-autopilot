@@ -15,13 +15,13 @@ sys.path.insert(0, str(BASE_DIR / "scripts"))
 import daily_dispatcher
 import insta_local_post
 
-DEFAULT_USERNAME = "vynox_00000"
-NEW_FULL_NAME = "Vynox ✦ 2D Anime & Visual Stories"
+DEFAULT_USERNAME = "vynox.lyrics"
+NEW_FULL_NAME = "Vynox | DHH & Indie Lyrics"
 NEW_BIO = (
-    "✦ 2D Anime & Visual Stories 🎨\n"
-    "🎬 Living Animation • Deep Lore • Indie Music\n"
-    "💬 Comment 'WALLPAPER' for free 4K art 📲\n"
-    "📩 Music promo / collabs: DM us"
+    "🎶 DHH, Hindi & Indie Lyric Edits\n"
+    "🌅 2D Sunset Anime & Dark 3D Visuals\n"
+    "🕯️ Late night lines that hit at 2 AM\n"
+    "👇 Drop a song name for the next edit"
 )
 
 

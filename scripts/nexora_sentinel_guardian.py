@@ -43,7 +43,7 @@ STRICT_BLACKLIST_THREADS = {
 
 # Managed accounts (Cross-account chatting strictly forbidden)
 MANAGED_ACCOUNTS = {
-    "pratikparth_12", "vynox_00000", "35566427576", "16183885323"
+    "pratikparth_12", "vynox_00000", "vynox.lyrics", "35566427576", "16183885323"
 }
 
 # Forbidden Robotic Artifacts

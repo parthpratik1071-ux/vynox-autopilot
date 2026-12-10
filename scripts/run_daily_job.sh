@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Automated Local Daily 3-Reels Pipeline (2D Sunset + 3D Dual-Engine)
+# Automated Local Daily 1 High-Impact Reel/Day Pipeline (20:30 IST Alternating 2D Sunset <-> 3D)
 set -e
 
 export PATH="/home/pratik/.local/bin:/home/pratik/.gemini/antigravity-ide/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
@@ -23,7 +23,7 @@ if [ "$MODE" = "--produce" ]; then
   find projects/user_uploads/staged -maxdepth 1 -type f -size -95M -exec git add {} + 2>/dev/null || true
   git add projects/queue/ projects/series-dhh-lyric-videos/ 2>/dev/null || true
 else
-  # Dispatch next reel for current IST slot (12:30-15:00 | 19:30-21:44 | 21:45-23:50)
+  # Dispatch 1/day Peak Reel (19:30-23:00 IST, alternating 2D Sunset <-> 3D)
   python3 scripts/daily_dispatcher.py
   git add projects/queue/ projects/archive/ projects/duplicate_registry.json projects/daily_dispatcher.log projects/auth_status.json 2>/dev/null || true
 fi
