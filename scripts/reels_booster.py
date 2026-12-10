@@ -161,7 +161,9 @@ def generate_smart_hook(caption: str, use_ai: bool = True, leaderboard_file: Pat
     Returns (hook_text, source_label).
     """
     niche = detect_niche(caption)
-    winners = [w for w in _top_winning_hooks(leaderboard_file) if w.get("niche") in (niche, "general")]
+    winners = [w for w in _top_winning_hooks(leaderboard_file) if w.get("niche") == niche]
+    if not winners and niche == "general":
+        winners = [w for w in _top_winning_hooks(leaderboard_file) if w.get("niche") == "general"]
     winner_hint = f"\nHighest-converting past example: {winners[0]['best_hook']}" if winners else ""
 
     api_key = _load_gemini_key() if use_ai else ""

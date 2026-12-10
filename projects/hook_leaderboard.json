@@ -48,5 +48,16 @@
       "4044098188834873185": 0.62
     },
     "updated_at": "2026-12-05T19:25:47.174520+05:30"
+  },
+  "template:dhh_indie_lyrics": {
+    "niche": "dhh_indie_lyrics",
+    "runs": 1,
+    "avg_engagement_pct": 5.84,
+    "best_views": 137,
+    "best_hook": "Drop the next song you want in 2D Sunset or Dark 3D 👇🔥",
+    "media_scores": {
+      "4048399466150879964": 5.84
+    },
+    "updated_at": "2026-12-10T10:46:37.493639+05:30"
   }
 }
