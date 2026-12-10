@@ -1,8 +1,8 @@
 {
   "status": "HEALTHY",
   "code": "SESSION_VALID",
-  "detail": "Profile updated cleanly to @vynox.lyrics",
-  "timestamp": "2026-12-10T10:30:27.336406",
+  "detail": "Published DgxbReuzWEA successfully",
+  "timestamp": "2026-12-10T20:31:13.666354",
   "remediation": [
     "Option A: Run `python3 scripts/vynox_update_bio_and_dispatch.py --bio-only` on trusted local machine.",
     "Option B: Export fresh session with `python3 scripts/insta_local_post.py --export-session` and update GitHub Secret INSTA_SESSION_JSON.",
