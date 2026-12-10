@@ -45,7 +45,7 @@ _is_restriction_error = insta_local_post.is_restriction_error
 
 MOOD_HOOKS = {
     "dhh_indie_lyrics": (
-        {"dhh", "talha", "anjum", "aleemrk", "gumaan", "jhol", "sajde", "co2", "departure", "cold hours", "young stunners", "maanu", "sunset", "lyric", "downers", "aasmaan", "baarishein", "batman", "sajan"},
+        {"dhh", "talha", "anjum", "aleemrk", "gumaan", "jhol", "sajde", "co2", "departure", "cold hours", "young stunners", "maanu", "sunset", "lyric", "downers", "aasmaan", "batman", "sajan"},
         [
             "Which line hit the hardest? Drop it below 👇🥀",
             "Save this for 2 AM & send to the person who owns this verse 🕯️",
