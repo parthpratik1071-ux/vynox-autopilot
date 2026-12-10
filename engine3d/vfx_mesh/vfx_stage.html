@@ -280,7 +280,20 @@
               action.play();
             }
 
-            actors.push({ root, mixer, startPos, endPos, yOffset, animSpeed: mc.animSpeed || 1.0 });
+            actors.push({
+              root,
+              mixer,
+              startPos,
+              endPos,
+              yOffset,
+              rotY: mc.rotY ?? 0,
+              rotX: mc.rotX ?? 0,
+              spinY: mc.spinY || 0,
+              spinX: mc.spinX || 0,
+              bobAmp: mc.bobAmp || 0,
+              bobFreq: mc.bobFreq || 1.4,
+              animSpeed: mc.animSpeed || 1.0
+            });
           }
         }
 
@@ -290,9 +303,11 @@
               a.mixer.setTime(timeSec * a.animSpeed);
             }
             const px = THREE.MathUtils.lerp(a.startPos[0], a.endPos[0], progress);
-            const py = THREE.MathUtils.lerp(a.startPos[1], a.endPos[1], progress) + a.yOffset;
+            const py = THREE.MathUtils.lerp(a.startPos[1], a.endPos[1], progress) + a.yOffset + (a.bobAmp ? Math.sin(timeSec * a.bobFreq) * a.bobAmp : 0);
             const pz = THREE.MathUtils.lerp(a.startPos[2], a.endPos[2], progress);
             a.root.position.set(px, py, pz);
+            if (a.spinY) a.root.rotation.y = a.rotY + timeSec * a.spinY;
+            if (a.spinX) a.root.rotation.x = a.rotX + Math.sin(timeSec * 0.7) * a.spinX;
           }
 
           const camMode = config.cameraMode || 'orbit_dolly';
