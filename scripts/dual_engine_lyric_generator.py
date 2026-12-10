@@ -259,6 +259,109 @@ LYRIC_CATALOG = {
         ],
         "caption": "Abhi qarz hai tujhpe woh waada... meri jaan yun na ja. 🛫🌅\n\nTalha Anjum — Departure Lane (Prod. Umair).\n2D Sunset Anime • AEP Cinema lyric reel.\n\n#departurelane #talhaanjum #umair #desihiphop #dhh #lyricvideo #reelsindia",
     },
+    "afsanay": {
+        "slug": "afsanay-young-stunners",
+        "title": "Afsanay — Young Stunners | Spider-Man Rain Dual-3D",
+        "song_title": "Afsanay",
+        "artist": "Young Stunners • Talha Anjum • Talhah Yunus",
+        "render_mode": "3d_dual",
+        "youtube_id": "2WQI83Gbeag",
+        "start_sec": 19.8,
+        "duration": 19.8,
+        "fps": 30,
+        "accent_hex": 0xE8222A,
+        "scenes": ["sleepless_chair", "skyline_starlight", "cracked_clock"],
+        "loop_steps": [
+            {"t": 0.0, "flag": "1"},
+            {"t": 2.7, "flag": "2"},
+            {"t": 10.2, "flag": "3"},
+            {"t": 15.3, "flag": "4"},
+        ],
+        "sfx_cues": [
+            {"t": 0.12, "type": "bulb_click", "gain_db": -16},
+            {"t": 9.50, "type": "sub_swell", "dur": 0.7, "gain_db": -15},
+            {"t": 10.20, "type": "kick_impact", "gain_db": -14},
+            {"t": 15.30, "type": "tick_snap", "gain_db": -16},
+        ],
+        "beats": [
+            {"id": "a1", "start": 0.1, "end": 2.7, "mode": "capsule", "setup": "Afsanay", "words": ["ab", "likhta", "nahi", "hoon"], "impact_t": 1.1},
+            {"id": "a2", "start": 2.7, "end": 5.3, "mode": "mirror", "setup": "Main duniya ko", "impact": "DIKHTA NAHI HOON", "impact_t": 3.5, "style": "crimson_mirror"},
+            {"id": "a3", "start": 5.3, "end": 8.0, "mode": "capsule", "setup": "Mat pucho main", "words": ["kitna", "sahi", "hoon"], "impact_t": 6.4},
+            {"id": "a4", "start": 8.0, "end": 10.2, "mode": "echo", "setup": "Kyun ek jagah", "impact": "TIKTA NAHI HOON", "impact_t": 8.7, "style": "ivory_echo"},
+            {"id": "a5", "start": 10.2, "end": 12.7, "mode": "capsule", "setup": "Basar karte hain", "words": ["tere", "dil", "mein"], "impact_t": 11.2},
+            {"id": "a6", "start": 12.7, "end": 15.3, "mode": "mirror", "setup": "Asar hai to", "impact": "SHIKWA KARE KYUN", "impact_t": 13.5, "style": "crimson_mirror"},
+            {"id": "a7", "start": 15.3, "end": 17.9, "mode": "capsule", "setup": "Zikar hota hai", "words": ["har", "mehfil", "mein"], "impact_t": 16.2},
+            {"id": "a8", "start": 17.9, "end": 19.8, "mode": "echo", "setup": "Woh chahte par", "impact": "DIKHTA NAHI HOON", "impact_t": 18.4, "style": "crimson_echo"},
+        ],
+        "caption": "Main duniya ko dikhta nahi hoon... kyun ek jagah tikta nahi hoon. 🕷️🌧️\n\nComment WALLPAPER to get this Spider-Man rain HD lockscreen in your DM 📲🔥\n\nVisuals: @vynox.lyrics • Afsanay — Young Stunners\n#afsanay #youngstunners #talhaanjum #spidermanedit #dhh #desihiphop #lyricreels #reelsindia",
+    },
+    "jo_tum_mere_ho": {
+        "slug": "jo-tum-mere-ho-anuv-jain",
+        "title": "Jo Tum Mere Ho — Anuv Jain | 2D Sunset Lyric Reel",
+        "song_title": "Jo Tum Mere Ho",
+        "artist": "Anuv Jain",
+        "render_mode": "2d_aep",
+        "youtube_id": "1LCbt3CcaH8",
+        "start_sec": 39.1,
+        "duration": 20.6,
+        "fps": 30,
+        "accent_hex": 0xE8222A,
+        "scenes": ["rooftop_golden_hour", "fairylight_balcony", "lakeside_twilight_boat"],
+        "loop_steps": [
+            {"t": 0.0, "flag": "1"},
+            {"t": 5.3, "flag": "2"},
+            {"t": 10.7, "flag": "3"},
+            {"t": 15.7, "flag": "4"},
+        ],
+        "sfx_cues": [
+            {"t": 0.15, "type": "bulb_click", "gain_db": -16},
+            {"t": 9.90, "type": "sub_swell", "dur": 0.7, "gain_db": -16},
+            {"t": 10.70, "type": "kick_impact", "gain_db": -15},
+            {"t": 15.70, "type": "tick_snap", "gain_db": -16},
+        ],
+        "beats": [
+            {"id": "jm1", "start": 0.2, "end": 5.3, "mode": "mirror", "setup": "Jo tum", "impact": "MERE HO...", "impact_t": 1.6, "style": "crimson_mirror"},
+            {"id": "jm2", "start": 5.3, "end": 10.7, "mode": "capsule", "setup": "Toh main kuchh nahin", "words": ["maangoon", "duniya", "se..."], "impact_t": 6.8},
+            {"id": "jm3", "start": 10.7, "end": 15.7, "mode": "echo", "setup": "Aur tum ho", "impact": "HI NAHIN...", "impact_t": 12.2, "style": "ivory_echo"},
+            {"id": "jm4", "start": 15.7, "end": 20.6, "mode": "mirror", "setup": "Toh main jeena nahin chaahoon", "impact": "DUNIYA MEIN...", "impact_t": 17.5, "style": "crimson_mirror"},
+        ],
+        "caption": "Jo tum mere ho, toh main kuchh nahin maangoon duniya se... 🌅🎸✨\n\nComment WALLPAPER for these 2D Sunset Anime lockscreens in your DM 📲💛\n\nVisuals: @vynox.lyrics • Jo Tum Mere Ho — Anuv Jain\n#jotummereho #anuvjain #2danime #sunsetlyrics #indieindia #lyricreels #reelsindia",
+    },
+    "haseen": {
+        "slug": "haseen-talwiinder",
+        "title": "Haseen — Talwiinder | Dark 3D Lyric Reel",
+        "song_title": "Haseen",
+        "artist": "Talwiinder • NDS • Rippy",
+        "render_mode": "3d_dual",
+        "youtube_id": "IltsOcCj1Ak",
+        "start_sec": 65.2,
+        "duration": 20.2,
+        "fps": 30,
+        "accent_hex": 0xE8222A,
+        "scenes": ["sleepless_chair", "diverging_roads", "burning_palm"],
+        "loop_steps": [
+            {"t": 0.0, "flag": "1"},
+            {"t": 5.8, "flag": "2"},
+            {"t": 11.1, "flag": "3"},
+            {"t": 16.9, "flag": "4"},
+        ],
+        "sfx_cues": [
+            {"t": 0.12, "type": "bulb_click", "gain_db": -16},
+            {"t": 10.30, "type": "sub_swell", "dur": 0.7, "gain_db": -15},
+            {"t": 11.10, "type": "kick_impact", "gain_db": -14},
+            {"t": 16.90, "type": "tick_snap", "gain_db": -16},
+        ],
+        "beats": [
+            {"id": "h1", "start": 0.2, "end": 3.1, "mode": "mirror", "setup": "Tu haseen, tera naam", "impact": "HASEEN AE", "impact_t": 1.4, "style": "crimson_mirror"},
+            {"id": "h2", "start": 3.1, "end": 5.8, "mode": "capsule", "setup": "Tere ishq da", "words": ["jaam", "haseen", "ae"], "impact_t": 4.2},
+            {"id": "h3", "start": 5.8, "end": 8.3, "mode": "capsule", "setup": "Eh bematlabi", "words": ["zindagi..."], "impact_t": 6.8},
+            {"id": "h4", "start": 8.3, "end": 11.1, "mode": "echo", "setup": "Jadon di tere naam", "impact": "HASEEN AE", "impact_t": 9.3, "style": "ivory_echo"},
+            {"id": "h5", "start": 11.1, "end": 14.1, "mode": "capsule", "setup": "Tere ishq da", "words": ["jaam", "haseen", "ae"], "impact_t": 12.2},
+            {"id": "h6", "start": 14.1, "end": 16.9, "mode": "mirror", "setup": "Subah haseen,", "impact": "MERI SHAAM HASEEN AE", "impact_t": 15.1, "style": "crimson_mirror"},
+            {"id": "h7", "start": 16.9, "end": 20.2, "mode": "echo", "setup": "Jadon di tere naam", "impact": "HASEEN AE...", "impact_t": 18.4, "style": "crimson_echo"},
+        ],
+        "caption": "Subah haseen, meri shaam haseen ae... jadon di tere naam haseen ae. 🥀🕯️\n\nComment WALLPAPER to get the Dark 3D neon frames in your DM 📲🖤\n\nVisuals: @vynox.lyrics • Haseen — Talwiinder\n#haseen #talwiinder #punjabisongs #3dlyrics #dhh #indieindia #lyricreels #reelsindia",
+    },
 }
 
 
@@ -874,8 +977,8 @@ def render_2d_scene_plate(out_png: Path, scene_name: str = "rooftop_golden_hour"
     return cv2.cvtColor(buf, cv2.COLOR_BGRA2RGB)
 
 
-def load_or_render_2d_plate(proj_dir: Path, out_png: Path, scene_name: str, scene_idx: int) -> np.ndarray:
-    """Loads illustrated 9:16 2D anime sunset artwork from scenes/scene_{idx}.* when present, else falls back to Cairo plate."""
+def load_custom_scene_plate(proj_dir: Path, scene_idx: int) -> np.ndarray | None:
+    """Loads custom 9:16 artwork from scenes/scene_{idx}.* and center-crops/resizes to 1080x1920 RGB."""
     for ext in (".jpg", ".jpeg", ".png"):
         cand = proj_dir / "scenes" / f"scene_{scene_idx}{ext}"
         if cand.exists():
@@ -894,7 +997,24 @@ def load_or_render_2d_plate(proj_dir: Path, out_png: Path, scene_name: str, scen
                     bgr = bgr[y0:y0 + nh, :]
                 resized = cv2.resize(bgr, (W, H), interpolation=cv2.INTER_LANCZOS4)
                 return cv2.cvtColor(resized, cv2.COLOR_BGR2RGB)
+    return None
+
+
+def load_or_render_2d_plate(proj_dir: Path, out_png: Path, scene_name: str, scene_idx: int) -> np.ndarray:
+    """Loads illustrated 9:16 2D anime sunset artwork from scenes/scene_{idx}.* when present, else falls back to Cairo plate."""
+    custom = load_custom_scene_plate(proj_dir, scene_idx)
+    if custom is not None:
+        return custom
     return render_2d_scene_plate(out_png, scene_name)
+
+
+def load_or_render_3d_plate(proj_dir: Path, out_png: Path, scene_name: str, scene_idx: int) -> Path:
+    """Loads custom 9:16 3D artwork from scenes/scene_{idx}.* into out_png when present, else renders Cairo 3D plate."""
+    custom = load_custom_scene_plate(proj_dir, scene_idx)
+    if custom is not None:
+        Image.fromarray(custom).save(out_png)
+        return out_png
+    return render_scene_plate(out_png, scene_name)
 
 
 def sample_2d_ken_burns(img_rgb: np.ndarray, t_rel: float, span: float, dir_sign: int = 1) -> np.ndarray:
@@ -1142,14 +1262,14 @@ def produce_track(track_key: str, force: bool = False, style: str = "auto") -> P
         )
         print("[3/5] 2D AEP Cinema optical stack ready (Deep Glow + Prism Flare + S-Curve)...")
     else:
-        print(f"[2/5] Rendering 3 distinct 3D scenes ({', '.join(scene_list)}) via Engine B...")
-        render_scene_plate(p1_png, scene_list[0])
+        print(f"[2/5] Loading/rendering 3 distinct 3D scenes ({', '.join(scene_list)}) via Engine B...")
+        load_or_render_3d_plate(proj_dir, p1_png, scene_list[0], 1)
         studio.extract_depth(p1_png, d1_png)
 
-        render_scene_plate(p2_png, scene_list[1])
+        load_or_render_3d_plate(proj_dir, p2_png, scene_list[1], 2)
         studio.render_parallax_clip(p2_png, par2_mp4, motion_type="orbit_dolly", duration=3.5, fps=track["fps"], bokeh_strength=0.30)
 
-        render_scene_plate(p3_png, scene_list[2])
+        load_or_render_3d_plate(proj_dir, p3_png, scene_list[2], 3)
         studio.render_parallax_clip(p3_png, par3_mp4, motion_type="dolly_in", duration=3.5, fps=track["fps"], bokeh_strength=0.35)
 
         print("[3/5] Running Engine A (Three.js WebGL 3D Stage + Depth Mesh Fusion on Scene 1)...")

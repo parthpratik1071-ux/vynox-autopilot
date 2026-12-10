@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-NexoraAI Anti-Ban & Human-Like Instagram DM Funnel Engine (@vynox_00000)
+NexoraAI Anti-Ban & Human-Like Instagram DM Funnel Engine (@vynox.lyrics)
 Replies to ALL non-family fan/creator DMs & Reel shares + Comment-to-DM requests.
 
 Core Design Tenets:
@@ -47,12 +47,12 @@ KILL_SWITCH_FILE = PROJECTS_DIR / "KILL_SWITCH"
 IST = timezone(timedelta(hours=5, minutes=30))
 
 DEFAULT_CONFIG = {
-    "version": "1.1.0",
+    "version": "2.0.0",
     "account": "vynox.lyrics",
     "links": {
-        "wallpaper_link": "https://drive.google.com/drive/folders/1-vynox-4k-aesthetic-wallpapers?usp=sharing",
-        "preset_link": "https://drive.google.com/drive/folders/1-vynox-creator-cc-presets?usp=sharing",
-        "bento_portfolio": "https://bento.me/vynox",
+        "wallpaper_link": "https://github.com/parthpratik1071-ux/vynox-autopilot/tree/main/projects/wallpapers",
+        "preset_link": "https://github.com/parthpratik1071-ux/vynox-autopilot/blob/main/projects/dm_funnel_config.json",
+        "bento_portfolio": "https://www.instagram.com/vynox.lyrics/",
         "music_collab_email": "vynox.creativestudio@gmail.com",
     },
     "keywords": {
@@ -60,6 +60,9 @@ DEFAULT_CONFIG = {
             "wallpaper", "wallpapers", "wp", "wall", "lockscreen",
             "homescreen", "4k photo", "photo chahiye", "wallpaper bhejo",
             "pic chahiye", "image", "photo",
+        ],
+        "lyrics": [
+            "lyrics", "lyric", "lines", "shayari", "text", "send lyrics", "caption",
         ],
         "preset": [
             "preset", "presets", "cc", "color grade", "lut", "luts",
@@ -71,7 +74,7 @@ DEFAULT_CONFIG = {
         ],
         "song_inquiry": [
             "song name", "which song", "audio name", "track name",
-            "gaana", "gana konsa", "background music", "bgm",
+            "gaana", "gana konsa", "background music", "bgm", "song",
         ],
         "appreciation": [
             "insane", "op", "bawal", "gazab", "mast", "crazy", "fire",
@@ -80,40 +83,39 @@ DEFAULT_CONFIG = {
     },
     "dm_responses": {
         "wallpaper": [
-            "Hey! 🖤 Here is the uncompressed 4K wallpaper pack for phone & desktop:\n{wallpaper_link}\n\nHope you love the details! Let me know which frame you set as your lockscreen",
-            "Here you go bro! 🥀 Grab the 4K wallpapers from our latest visuals here:\n{wallpaper_link}\n\nDrop a follow or share if you vibe with the art, more dropping tonight!",
-            "Sent with love! 🤍 Here's the direct link to the 4K wallpapers:\n{wallpaper_link}\n\nEnjoy the details! More cinema edits on the way",
+            "Hey! 🖤 Here is the HD 9:16 wallpaper vault from @vynox.lyrics:\n{wallpaper_link}\n\nLet me know which frame you set as your lockscreen 🎧✨",
+            "Here you go bro! 🥀 Grab the 9:16 wallpapers from our latest lyric reels right here:\n{wallpaper_link}\n\nMore DHH & Indie drops daily at 8:30 PM IST! 🖤📲",
+        ],
+        "lyrics": [
+            "Here are our synced drops & 9:16 lockscreen frames on @vynox.lyrics 🥀🕯️:\n{wallpaper_link}\n\nDrop the next song you want at 8:30 PM IST! 🎧✨",
         ],
         "preset": [
-            "Here is the creator edit preset pack (Color Grade CC + CapCut / Premiere LUTs) 🎬✨:\n{preset_link}\n\nTag @vynox_00000 if you make an edit with it so we can show love!",
-            "Got you covered! Here's the 4K CC preset and grading settings 🎧:\n{preset_link}\n\nCan't wait to see what you create with it!",
+            "Here is our @vynox.lyrics hub & highlights:\n{bento_portfolio}\n\nAll 2D Sunset + Dark 3D edits drop nightly at 8:30 PM IST 🎬✨ Tag @vynox.lyrics!",
         ],
         "music_collab": [
-            "Hey! 🎵 We would love to collaborate! For music placements, audio features, and brand inquiries, email us at {music_collab_email} or drop the track link right here!",
-            "Thanks for reaching out! 🖤 Send your track link here or ping us at {music_collab_email} with the details!",
+            "Hey! 🎵 We would love to collaborate! For music placements, audio features, and brand inquiries, email {music_collab_email} or drop the track link right here!",
         ],
         "song_inquiry": [
-            "Hey! The track name and artist are credited in the caption and reel audio tag 🎧✨ New reels drop every evening at 6:30 & 8:45 PM!",
+            "Hey! The track name and artist are credited in the caption and reel audio tag 🎧✨ New reels drop daily at 8:30 PM IST!",
             "Track details are right in the caption and audio tag! 🥀 Glad you liked the vibe!",
         ],
         "appreciation": [
-            "Thank you so much! Really means the world 🖤 More 3D cinema reels dropping tonight. Stay tuned!",
-            "Appreciate the love! 🤍 We put heart and soul into every frame. Stay tuned for the next drop!",
-            "Thank you! Glad you liked it — more photorealistic 3D storytelling on the way!",
+            "Thank you so much! Really means the world 🖤 New DHH & Indie lyric edit dropping tonight at 8:30 PM IST. Stay tuned!",
+            "Appreciate the love! 🤍 We put heart and soul into every frame. Stay tuned for tonight's 8:30 PM release!",
         ],
         "casual_reel_reply": [
             "🔥🖤",
-            "bro this is wild 🔥",
+            "bro this hits hard 🔥",
             "love this vibe 🎬✨",
             "appreciate you sharing this! 🖤",
         ],
     },
     "comment_replies": [
         "Sent to your DM! 🖤 Check your inbox / requests ✨",
-        "Just sent the 4K link to your DMs, enjoy! 🎧📲",
-        "Sent over bro! Drop a tag if you use it on your lockscreen 🥀",
+        "Just sent the link to your DMs, enjoy! 🎧📲",
+        "Sent over bro! Drop a tag if you use it as your lockscreen 🥀",
         "Check your message requests, sent it your way! 🤍✨",
-        "Sent! Hope you love the 4K details 🖤💫",
+        "Sent! New DHH/Indie lyric reel drops tonight at 8:30 PM 🖤💫",
     ],
 }
 
@@ -600,10 +602,16 @@ def sweep_funnel_comments(cl=None, dry_run=False, max_actions=3) -> int:
 
     clips = []
     try:
-        clips = cl.user_clips_v1(my_user_id, amount=4)
+        raw_v1 = cl.user_clips_v1(my_user_id, amount=6)
+        if isinstance(raw_v1, (list, tuple)) and raw_v1:
+            clips = list(raw_v1)
     except Exception:
+        clips = []
+    if not clips:
         try:
-            clips = cl.user_clips(my_user_id, amount=4)
+            raw_v2 = cl.user_clips(my_user_id, amount=6)
+            if isinstance(raw_v2, (list, tuple)):
+                clips = list(raw_v2)
         except Exception as e:
             print(f"⚠️ Error fetching reels: {e}")
 
@@ -637,7 +645,9 @@ def sweep_funnel_comments(cl=None, dry_run=False, max_actions=3) -> int:
             c_text = (getattr(c, "text", "") or "").strip()
             matched = match_intent(c_text, {
                 "wallpaper": keywords.get("wallpaper", []),
+                "lyrics": keywords.get("lyrics", []),
                 "preset": keywords.get("preset", []),
+                "song_inquiry": keywords.get("song_inquiry", []),
             })
             if not matched:
                 continue

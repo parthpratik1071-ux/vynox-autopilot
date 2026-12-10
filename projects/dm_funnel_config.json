@@ -1,10 +1,10 @@
 {
-  "version": "1.0.0",
+  "version": "2.0.0",
   "account": "vynox.lyrics",
   "links": {
-    "wallpaper_link": "https://drive.google.com/drive/folders/1-vynox-4k-aesthetic-wallpapers?usp=sharing",
-    "preset_link": "https://drive.google.com/drive/folders/1-vynox-creator-cc-presets?usp=sharing",
-    "bento_portfolio": "https://bento.me/vynox",
+    "wallpaper_link": "https://github.com/parthpratik1071-ux/vynox-autopilot/tree/main/projects/wallpapers",
+    "preset_link": "https://github.com/parthpratik1071-ux/vynox-autopilot/blob/main/projects/dm_funnel_config.json",
+    "bento_portfolio": "https://www.instagram.com/vynox.lyrics/",
     "music_collab_email": "vynox.creativestudio@gmail.com"
   },
   "keywords": {
@@ -20,6 +20,15 @@
       "wallpaper bhejo",
       "pic chahiye",
       "image"
+    ],
+    "lyrics": [
+      "lyrics",
+      "lyric",
+      "lines",
+      "shayari",
+      "text",
+      "send lyrics",
+      "caption"
     ],
     "preset": [
       "preset",
@@ -51,44 +60,49 @@
       "gaana",
       "gana konsa",
       "background music",
-      "bgm"
+      "bgm",
+      "song"
     ]
   },
   "dm_responses": {
     "wallpaper": [
-      "Hey! 🖤 Here is the uncompressed 4K wallpaper pack for phone & desktop:\n{wallpaper_link}\n\nHope you love the details! Let me know which frame you set as your lockscreen 🎧✨",
-      "Here you go bro! 🥀 Grab the 4K wallpapers from our latest animations here:\n{wallpaper_link}\n\nDrop a follow or share if you vibe with the art, more dropping tonight! 🖤📲",
-      "Sent with love! 🤍 Here's the direct link to the 4K wallpapers:\n{wallpaper_link}\n\nEnjoy the details! More living 2D art on the way 🌌✨"
+      "Hey! 🖤 Here is the HD 9:16 wallpaper vault from @vynox.lyrics (Spider-Man Rain, 2D Sunset & Dark 3D frames):\n{wallpaper_link}\n\nLet me know which frame you set as your lockscreen 🎧✨",
+      "Here you go bro! 🥀 Grab the 9:16 wallpapers from our latest lyric reels right here:\n{wallpaper_link}\n\nMore DHH & Indie drops daily at 8:30 PM IST! 🖤📲",
+      "Sent with love! 🤍 Direct link to our HD lockscreen wallpapers:\n{wallpaper_link}\n\nEnjoy the details — new 2D Sunset & Dark 3D edit tonight at 8:30 PM! 🌌✨"
+    ],
+    "lyrics": [
+      "Here are the full synced lines & visual archive on @vynox.lyrics 🥀🕯️ Plus our matching 9:16 wallpapers:\n{wallpaper_link}\n\nDrop the next song you want at 8:30 PM IST! 🎧✨",
+      "Got you! 🖤 Track credits & lyrics are pinned in every Reel, and you can grab our HD 9:16 lockscreen frames here:\n{wallpaper_link}\n\nStay tuned for tonight's 8:30 PM drop! 🌙"
     ],
     "preset": [
-      "Here is the creator edit preset pack (Color Grade CC + CapCut / Premiere LUTs) 🎬✨:\n{preset_link}\n\nTag @vynox.lyrics if you make an edit with it so we can show love! 🔥",
-      "Got you covered! Here's the 4K CC preset and grading settings 🎧:\n{preset_link}\n\nCan't wait to see what you create! Tag @vynox.lyrics 🖤"
+      "Here is our @vynox.lyrics creator hub & setup:\n{bento_portfolio}\n\nAll 2D Sunset + Dark 3D edits drop nightly at 8:30 PM IST 🎬✨ Tag us if you recreate a cut! 🔥",
+      "Got you covered! Check @vynox.lyrics highlights (2D SUNSET & DARK 3D) for frame breakdowns 🎧:\n{bento_portfolio}\n\nCan't wait to see what you create! 🖤"
     ],
     "music_collab": [
-      "Hey! 🎵 We would love to collaborate! For music placements, audio features, and brand inquiries, email us at {music_collab_email} or drop the track link right here! (We accept Amazon Pay Gift Cards / Google Play codes) 🎧✨",
-      "Thanks for reaching out! 🖤 Send your track link here or ping us at {music_collab_email} with the details. We do indie track placements & accept Amazon Pay redeem codes! 🥀"
+      "Hey! 🎵 We would love to collaborate! For music placements, lyric visual features, and brand inquiries, email {music_collab_email} or drop your track link here! 🎧✨",
+      "Thanks for reaching out! 🖤 Send your track link here or ping {music_collab_email} for lyric reel features on @vynox.lyrics! 🥀"
     ],
     "song_inquiry": [
-      "Hey! The track name and artist are credited in the caption and reel audio tag 🎧✨ We drop fresh DHH & Indie 2D Sunset + Dark 3D lyric edits every night at 8:30 PM IST!",
-      "Track details are right in the caption! 🥀 Check out our highlights for our curated indie playlist 🖤"
+      "Hey! Track name & artist are in the Reel caption and audio tag 🎧✨ We drop fresh DHH & Indie 2D Sunset + Dark 3D lyric edits daily at 8:30 PM IST!",
+      "Song & artist credits are right in the caption! 🥀 Check our DHH HITS & INDIE 2AM Highlights on {bento_portfolio} for more 🖤"
     ],
     "appreciation": [
       "Thank you so much! Really means the world 🖤 New DHH & Indie lyric edit dropping tonight at 8:30 PM IST. Stay tuned! 🥀✨",
-      "Appreciate the love bro! 🤍 We put heart and soul into every frame. Stay tuned for tonight's release! 🎧",
+      "Appreciate the love bro! 🤍 We put heart into every frame. Stay tuned for tonight's 8:30 PM release! 🎧",
       "Thank you! Drop a follow and share with someone who loves this vibe 🖤✨"
     ],
     "casual_reel_reply": [
       "🔥🖤",
-      "bro this is wild 🔥",
+      "bro this hits hard 🔥",
       "appreciate you sharing this! 🖤",
       "love this vibe 🎬✨"
     ]
   },
   "comment_replies": [
     "Sent to your DM! 🖤 Check your inbox / requests ✨",
-    "Just sent the 4K link to your DMs, enjoy! 🎧📲",
-    "Sent over bro! Drop a tag if you use it on your lockscreen 🥀",
+    "Just sent the link to your DMs, enjoy! 🎧📲",
+    "Sent over bro! Drop a tag if you use it as your lockscreen 🥀",
     "Check your message requests, sent it your way! 🤍✨",
-    "Sent! Hope you love the 4K details 🖤💫"
+    "Sent! New DHH/Indie lyric reel drops tonight at 8:30 PM 🖤💫"
   ]
 }

@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """
-Automated Daily Trending Song Discovery & Reel Producer
-Scans for trending Hindi indie romantic songs on Instagram/YouTube,
-extracts the viral chorus hook, generates 2D indie anime watercolor keyframe prompts,
-compiles Full HD 1080x1920 Reels with 68pt English lyrics, and enqueues them for daily publishing.
+Automated Daily Trending Song Discovery & Reel Producer (@vynox.lyrics)
+Maintains a high-retention DHH + Indie catalog (15-22s loops) alternating
+Early 2D Sunset Anime <-> Dual-Engine Dark 3D for the daily 20:30 IST drop.
 """
 
 import os
@@ -155,6 +154,72 @@ CURATED_TRENDING_CANDIDATES = [
             {"start": 17.5, "end": 21.5, "text": "My love, {\\c&H0055EEFF&}when I feel cold...{\\c&H00FFFFFF&}"}
         ],
         "caption": "I wish I could leave you... my love, when I feel cold. 🌧️💔✨\n\nPhotorealistic 3D cinema edit. Tag someone who gets this song. 🤍\n\nVisuals & 3D Direction: @vynox_00000\nSong: cold/mess • Prateek Kuhad\n\n#coldmess #prateekkuhad #3dcinema #indieindia #reelsindia #trendingreels #explorepage"
+    },
+    {
+        "id": "afsanay_ys",
+        "title": "Afsanay",
+        "artist": "Young Stunners",
+        "style": "3d_dual",
+        "youtube_id": "2WQI83Gbeag",
+        "start_sec": 19.8,
+        "duration": 19.8,
+        "theme": "Spider-Man rain neon rooftop bokeh, dark obsidian storm shadows, crimson mirror verse",
+        "caption": "Main duniya ko dikhta nahi hoon... Comment WALLPAPER for 9:16 frames 📲\n\nVisuals: @vynox.lyrics • Afsanay — Young Stunners\n#afsanay #youngstunners #talhaanjum #dhh #lyricreels"
+    },
+    {
+        "id": "jo_tum_mere_ho",
+        "title": "Jo Tum Mere Ho",
+        "artist": "Anuv Jain",
+        "style": "2d_aep",
+        "youtube_id": "1LCbt3CcaH8",
+        "start_sec": 39.1,
+        "duration": 20.6,
+        "theme": "2D anime golden sunset train station, sunlit acoustic room, twilight balcony",
+        "caption": "Jo tum mere ho... Comment WALLPAPER for 2D Sunset lockscreens 🌅📲\n\nVisuals: @vynox.lyrics • Jo Tum Mere Ho — Anuv Jain\n#jotummereho #anuvjain #2danime #indieindia #lyricreels"
+    },
+    {
+        "id": "haseen_talwiinder",
+        "title": "Haseen",
+        "artist": "Talwiinder",
+        "style": "3d_dual",
+        "youtube_id": "IltsOcCj1Ak",
+        "start_sec": 65.2,
+        "duration": 20.2,
+        "theme": "Dark 3D crimson neon rain alley, rainy car windshield, glowing ember night",
+        "caption": "Tere ishq da jaam haseen ae... Comment WALLPAPER for 3D dark frames 🕯️📲\n\nVisuals: @vynox.lyrics • Haseen — Talwiinder\n#haseen #talwiinder #dhh #indieindia #lyricreels"
+    },
+    {
+        "id": "finding_her_kushagra",
+        "title": "Finding Her",
+        "artist": "Kushagra",
+        "style": "2d_aep",
+        "youtube_id": "dHDkRGoMv5U",
+        "start_sec": 33.5,
+        "duration": 18.0,
+        "theme": "2D sunset cafe terrace fairy lights, evening petals, starry highway overpass",
+        "caption": "Jaana, mere sawaalon ka manzar tu... Comment WALLPAPER for 2D Sunset frames 🌅📲\n\nVisuals: @vynox.lyrics • Finding Her — Kushagra\n#findingher #kushagra #2danime #sunsetlyrics #lyricreels"
+    },
+    {
+        "id": "4am_in_karachi",
+        "title": "4AM in Karachi",
+        "artist": "Talha Anjum",
+        "style": "3d_dual",
+        "youtube_id": "yHpIMxjcYIU",
+        "start_sec": 42.0,
+        "duration": 18.0,
+        "theme": "Late-night 3D rain highway, lone glowing cigarette ember, noir skyline",
+        "caption": "4AM in Karachi... late night thoughts hitting harder. 🥀🕯️\n\nVisuals: @vynox.lyrics • 4AM in Karachi — Talha Anjum\n#4aminkarachi #talhaanjum #dhh #desihiphop #lyricreels"
+    },
+    {
+        "id": "wishes_hasan_raheem",
+        "title": "Wishes",
+        "artist": "Hasan Raheem",
+        "style": "2d_aep",
+        "youtube_id": "oE7lU2qj4rY",
+        "start_sec": 45.0,
+        "duration": 18.5,
+        "theme": "2D anime twilight rooftop breeze, glowing amber horizon & warm headphones",
+        "caption": "Teri yaadein aur yeh shaam... 🌅🎧\n\nVisuals: @vynox.lyrics • Wishes — Hasan Raheem\n#wishes #hasanraheem #talwiinder #2danime #dhh #lyricreels"
     },
     {
         "id": "jaan_e_jaan_aditya",
