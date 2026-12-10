@@ -12,20 +12,20 @@
     "updated_at": "2026-11-24T08:37:19.773723+05:30"
   },
   "winner:romantic_lofi": {
-    "niche": "romantic_lofi",
+    "niche": "dhh_indie_lyrics",
     "runs": 6,
-    "avg_engagement_pct": 2.73,
-    "best_views": 1825,
+    "avg_engagement_pct": 2.72,
+    "best_views": 1915,
     "best_hook": "Which frame hit the hardest? Drop it below! 🖤✨",
     "media_scores": {
       "4035440778167712198": 2.37,
-      "4036112406186652095": 2.0,
-      "4037552235025909340": 5.64,
+      "4036112406186652095": 2.23,
+      "4037552235025909340": 5.38,
       "4040402316896807513": 0.0,
       "4040452659685063672": 2.76,
       "4046962479707606459": 3.6
     },
-    "updated_at": "2026-12-09T08:25:50.345453+05:30"
+    "updated_at": "2026-12-10T11:17:24.096765+05:30"
   },
   "winner:general": {
     "niche": "general",
@@ -51,13 +51,26 @@
   },
   "template:dhh_indie_lyrics": {
     "niche": "dhh_indie_lyrics",
-    "runs": 1,
-    "avg_engagement_pct": 5.84,
-    "best_views": 137,
+    "runs": 3,
+    "avg_engagement_pct": 5.61,
+    "best_views": 2348,
     "best_hook": "Drop the next song you want in 2D Sunset or Dark 3D 👇🔥",
     "media_scores": {
-      "4048399466150879964": 5.84
+      "4048399466150879964": 6.57,
+      "4045522325180608554": 8.69,
+      "4029740671501833680": 1.58
     },
-    "updated_at": "2026-12-10T10:46:37.493639+05:30"
+    "updated_at": "2026-12-10T11:17:32.299192+05:30"
+  },
+  "winner:dhh_indie_lyrics": {
+    "niche": "dhh_indie_lyrics",
+    "runs": 1,
+    "avg_engagement_pct": 3.43,
+    "best_views": 1253,
+    "best_hook": "Which frame hit the hardest? Drop it below! 🖤✨",
+    "media_scores": {
+      "4030304999451730753": 3.43
+    },
+    "updated_at": "2026-12-10T11:15:57.870649+05:30"
   }
 }

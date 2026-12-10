@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Vynox Reels Viral Intelligence & Engagement Booster (@vynox_00000 only)
+Vynox Reels Viral Intelligence & Engagement Booster (@vynox.lyrics)
 Safe, low-frequency post-upload growth & protection engine:
 1. Context-aware hook generator (Gemini Flash when GEMINI_API_KEY is set, with mood-matched fallback)
 2. 48-hour auto-circuit-breaker Ban Shield (`projects/booster_cooldown.json`) on any challenge/restriction
@@ -45,11 +45,13 @@ _is_restriction_error = insta_local_post.is_restriction_error
 
 MOOD_HOOKS = {
     "dhh_indie_lyrics": (
-        {"dhh", "talha", "anjum", "aleemrk", "gumaan", "jhol", "sajde", "co2", "departure", "cold hours", "young stunners", "maanu", "sunset", "lyric"},
+        {"dhh", "talha", "anjum", "aleemrk", "gumaan", "jhol", "sajde", "co2", "departure", "cold hours", "young stunners", "maanu", "sunset", "lyric", "downers", "aasmaan", "baarishein", "batman", "sajan"},
         [
             "Which line hit the hardest? Drop it below 👇🥀",
             "Save this for 2 AM & send to the person who owns this verse 🕯️",
             "Drop the next song you want in 2D Sunset or Dark 3D 👇🔥",
+            "Rate the vibe of this track 1–10 🎧✨",
+            "Who else still replays this line every late night? 🌙👇",
         ],
     ),
     "crimson_manga": (
@@ -154,43 +156,51 @@ def _top_winning_hooks(leaderboard_file: Path = LEADERBOARD_FILE, limit: int = 3
     return ranked[:limit]
 
 
-def generate_smart_hook(caption: str, use_ai: bool = True, leaderboard_file: Path = LEADERBOARD_FILE) -> tuple[str, str]:
+def generate_smart_hook(
+    caption: str,
+    use_ai: bool = True,
+    leaderboard_file: Path = LEADERBOARD_FILE,
+    exclude_hooks: set[str] | None = None,
+) -> tuple[str, str]:
     """
     Generates one short context-aware pinned comment tailored to the Reel's caption,
     informed by top-performing hooks on `hook_leaderboard.json`.
     Returns (hook_text, source_label).
     """
+    excluded = {h.strip() for h in (exclude_hooks or set()) if h}
     niche = detect_niche(caption)
-    winners = [w for w in _top_winning_hooks(leaderboard_file) if w.get("niche") == niche]
+    winners = [w for w in _top_winning_hooks(leaderboard_file) if w.get("niche") == niche and w.get("best_hook", "").strip() not in excluded]
     if not winners and niche == "general":
-        winners = [w for w in _top_winning_hooks(leaderboard_file) if w.get("niche") == "general"]
+        winners = [w for w in _top_winning_hooks(leaderboard_file) if w.get("niche") == "general" and w.get("best_hook", "").strip() not in excluded]
     winner_hint = f"\nHighest-converting past example: {winners[0]['best_hook']}" if winners else ""
 
     api_key = _load_gemini_key() if use_ai else ""
     if api_key and caption.strip():
         prompt = (
             "Write ONE ultra-short, natural Instagram Reel pinned comment (max 95 chars, 1-2 emojis) "
-            "from the creator @vynox.lyrics to spark real fan replies about this Reel. "
-            "Never beg for follows/likes, no hashtags, keep the vibe authentic to the caption:"
+            "from the creator @vynox.lyrics specifically referencing the song/vibe in this caption to spark replies. "
+            "Never beg for follows/likes, no hashtags, make it distinct:"
             f"{winner_hint}\n\n{caption[:500]}"
         )
         url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
         payload = json.dumps({
             "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.8, "maxOutputTokens": 60},
+            "generationConfig": {"temperature": 0.9, "maxOutputTokens": 256, "thinkingConfig": {"thinkingBudget": 0}},
         }).encode()
         req = urllib.request.Request(url, data=payload, headers={"Content-Type": "application/json"}, method="POST")
         try:
-            with urllib.request.urlopen(req, timeout=6) as resp:
+            with urllib.request.urlopen(req, timeout=8) as resp:
                 body = json.loads(resp.read().decode())
-                text = body["candidates"][0]["content"]["parts"][0]["text"].strip().strip('"').splitlines()[0]
-                if 8 <= len(text) <= 130:
+                text = body["candidates"][0]["content"]["parts"][0]["text"].strip().strip('"').splitlines()[0].strip()
+                if 8 <= len(text) <= 130 and text not in excluded:
                     return text, f"gemini:{niche}"
         except Exception:
             pass
 
-    pool = MOOD_HOOKS[niche][1] if niche in MOOD_HOOKS else DEFAULT_HOOKS
-    if winners and random.random() < 0.75:
+    pool = [h for h in (MOOD_HOOKS[niche][1] if niche in MOOD_HOOKS else DEFAULT_HOOKS) if h.strip() not in excluded]
+    if not pool:
+        pool = [h for h in DEFAULT_HOOKS if h.strip() not in excluded] or DEFAULT_HOOKS
+    if winners and random.random() < 0.55:
         return winners[0]["best_hook"], f"winner:{niche}"
     return random.choice(pool), f"template:{niche}"
 
@@ -367,7 +377,7 @@ class ReelsBooster:
 
     def boost_latest_reel(self, cl, dry_run: bool = False, max_likes: int = 5, ignore_sleep: bool = False) -> bool:
         """
-        Inspects the latest Reel on @vynox_00000, posts one context-aware pinned hook
+        Inspects the latest Reel on @vynox.lyrics, posts one context-aware pinned hook
         for newly posted Reels (<24h), updates Viral Radar + fan request mining,
         and likes up to `max_likes` fan comments. Returns False on restriction/challenge.
         """
@@ -460,6 +470,108 @@ class ReelsBooster:
             print(f"⚠️ Reels booster run error: {e}")
             return not self._trip_shield_if_restricted(e, "boost_loop", dry_run=dry_run)
 
+    def sync_and_boost_top_reels(self, cl, fetch_count: int = 15, top_n: int = 3, dry_run: bool = False, max_likes: int = 5, ignore_sleep: bool = False) -> bool:
+        """
+        Pulls live metrics for recent Reels into Viral Radar, prints ranked stats,
+        and drops one pinned engagement hook on up to `top_n` high-view Reels that
+        currently have zero creator comments (spaced safely to stay under rate limits).
+        """
+        if self.is_cooldown_active():
+            return True
+        now_ist = datetime.now(IST)
+        if not ignore_sleep and (3 <= now_ist.hour < 7):
+            print(f"🌙 [Reels-Booster] Sleep window ({now_ist.strftime('%H:%M')} IST). Skipping engagement.")
+            return True
+
+        try:
+            my_user_id = str(cl.user_id)
+            medias = cl.user_medias(my_user_id, amount=fetch_count)
+            if not medias:
+                print("ℹ️ [Reels-Booster] No medias found on account.")
+                return True
+
+            ranked = []
+            for m in medias:
+                plays = int(getattr(m, "play_count", None) or getattr(m, "view_count", None) or 0)
+                likes = int(getattr(m, "like_count", None) or 0)
+                comms = int(getattr(m, "comment_count", None) or 0)
+                ranked.append((plays, likes, comms, m))
+            ranked.sort(key=lambda item: (item[0], item[1]), reverse=True)
+
+            print(f"\n📊 LIVE PERFORMANCE LEADERBOARD (@vynox.lyrics, top {len(ranked)} Reels):")
+            boosted_now = 0
+            likes_done = 0
+            used_hooks: set[str] = set()
+            for idx, (plays, likes, comms, m) in enumerate(ranked, 1):
+                mid = str(m.pk)
+                caption = getattr(m, "caption_text", "") or ""
+                niche = detect_niche(caption)
+                title_hint = caption.splitlines()[0][:55]
+                eng = round(((likes + comms) / plays) * 100, 2) if plays > 0 else 0.0
+                print(f"  {idx:2d}. {m.code} | plays={plays:,} likes={likes:,} comments={comms} ({eng}%) | {title_hint}")
+
+                comments = cl.media_comments(mid, amount=10)
+                if not dry_run:
+                    self._record_radar_and_requests(m, niche, comments, my_user_id)
+
+                has_own_comment = any(
+                    str(getattr(getattr(c, "user", None), "pk", None) or getattr(c, "user_id", "")) == my_user_id
+                    for c in comments
+                )
+                if boosted_now < top_n and not has_own_comment and mid not in self.boosted:
+                    hook_text, hook_source = generate_smart_hook(
+                        caption,
+                        use_ai=True,
+                        leaderboard_file=self.leaderboard_file,
+                        exclude_hooks=used_hooks,
+                    )
+                    used_hooks.add(hook_text.strip())
+                    print(f"     🎯 Target #{boosted_now + 1} ({m.code}, 0 creator comments) -> [{hook_source}]: \"{hook_text}\"")
+                    if not dry_run:
+                        try:
+                            comment = cl.media_comment(mid, hook_text)
+                            time.sleep(random.uniform(3.0, 5.5))
+                            try:
+                                cl.comment_pin(comment.pk)
+                                print(f"     📌 Pinned comment {comment.pk} on {m.code}")
+                            except Exception:
+                                pass
+                            self.boosted.add(mid)
+                            self.save_boosted()
+                            self._record_radar_and_requests(m, niche, comments, my_user_id, hook_source, hook_text)
+                            boosted_now += 1
+                            time.sleep(random.uniform(6.0, 10.0))
+                        except Exception as e:
+                            print(f"     ⚠️ Comment failed on {m.code}: {e}")
+                            if self._trip_shield_if_restricted(e, "sync_boost_comment", dry_run=dry_run):
+                                return False
+                    else:
+                        boosted_now += 1
+
+                for c in comments:
+                    if likes_done >= max_likes:
+                        break
+                    _c_uid = str(getattr(getattr(c, "user", None), "pk", None) or getattr(c, "user_id", ""))
+                    if _c_uid == my_user_id or getattr(c, "has_liked_comment", False):
+                        continue
+                    author = _comment_author(c)
+                    if dry_run:
+                        print(f"     [DRY-RUN] Would like comment from @{author} on {m.code}")
+                        likes_done += 1
+                        continue
+                    try:
+                        cl.comment_like(c.pk)
+                        likes_done += 1
+                        print(f"     ❤️ Liked fan comment from @{author} ({likes_done}/{max_likes})")
+                        time.sleep(random.uniform(3.0, 6.0))
+                    except Exception as e:
+                        if self._trip_shield_if_restricted(e, "sync_boost_like", dry_run=dry_run):
+                            return False
+            return True
+        except Exception as e:
+            print(f"⚠️ Reels top-sync error: {e}")
+            return not self._trip_shield_if_restricted(e, "sync_boost_loop", dry_run=dry_run)
+
 
 reels_booster = ReelsBooster()
 
@@ -478,7 +590,7 @@ def _pick_font(size: int, bold: bool = False):
     return ImageFont.load_default()
 
 
-def generate_story_card(cover_path: Path, title: str, out_path: Path | None = None, handle: str = "@vynox_00000", artist: str = "", lyric: str = "") -> Path:
+def generate_story_card(cover_path: Path, title: str, out_path: Path | None = None, handle: str = "@vynox.lyrics", artist: str = "", lyric: str = "") -> Path:
     """Renders a 1080x1920 high-aesthetic glassmorphic Story promo card from a Reel cover image."""
     from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 
@@ -720,9 +832,10 @@ def _story_card_from_json(json_path: Path) -> Path:
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Standalone Vynox Viral Intelligence & Reels Booster (@vynox_00000)")
+    parser = argparse.ArgumentParser(description="Standalone Vynox Viral Intelligence & Reels Booster (@vynox.lyrics)")
     parser.add_argument("--dry-run", action="store_true", help="Inspect without commenting, liking, or saving cooldowns")
     parser.add_argument("--max-likes", type=int, default=5, help="Max fan comments to like per run (default: 5)")
+    parser.add_argument("--audit-top", type=int, default=0, metavar="N", help="Sync live stats across recent Reels and boost up to N top zero-comment Reels")
     parser.add_argument("--ignore-sleep", action="store_true", help="Run even during 3 AM - 7 AM IST sleep hours")
     parser.add_argument("--status", action="store_true", help="Show offline Viral Radar, queue, requests, and Ban Shield state")
     parser.add_argument("--preview-queue", action="store_true", help="Audit staged queued Reels offline and preview generated hooks")
@@ -782,12 +895,21 @@ def main():
         reels_booster._trip_shield_if_restricted(e, "client_init", dry_run=args.dry_run)
         sys.exit(1)
 
-    ok = reels_booster.boost_latest_reel(
-        cl,
-        dry_run=args.dry_run,
-        max_likes=max(0, args.max_likes),
-        ignore_sleep=args.ignore_sleep,
-    )
+    if args.audit_top > 0:
+        ok = reels_booster.sync_and_boost_top_reels(
+            cl,
+            top_n=args.audit_top,
+            dry_run=args.dry_run,
+            max_likes=max(0, args.max_likes),
+            ignore_sleep=args.ignore_sleep,
+        )
+    else:
+        ok = reels_booster.boost_latest_reel(
+            cl,
+            dry_run=args.dry_run,
+            max_likes=max(0, args.max_likes),
+            ignore_sleep=args.ignore_sleep,
+        )
     if not ok:
         sys.exit(1)
     if not args.dry_run:
