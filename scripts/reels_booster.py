@@ -660,7 +660,7 @@ def generate_story_card(cover_path: Path, title: str, out_path: Path | None = No
     f_lyric = _pick_font(34, bold=False)
     f_cta = _pick_font(26, bold=True)
 
-    draw.text((W // 2, by + badge_h // 2), "✦  NEW REEL OUT NOW  ✦", fill=(255, 255, 255, 245), font=f_badge, anchor="mm")
+    draw.text((W // 2, by + badge_h // 2), "NEW REEL OUT NOW", fill=(255, 255, 255, 245), font=f_badge, anchor="mm")
 
     # 4. Music Equalizer Bars on Card
     eq_x = card_x + card_w - 95
@@ -691,7 +691,11 @@ def generate_story_card(cover_path: Path, title: str, out_path: Path | None = No
     bg = Image.alpha_composite(bg, cta_overlay)
 
     draw = ImageDraw.Draw(bg)
-    draw.text((W // 2, cy + cta_h // 2), "▶  WATCH FULL REEL", fill=(15, 15, 20, 255), font=f_cta, anchor="mm")
+    # Vector play triangle + clean text (avoids missing Unicode glyph boxes)
+    tri_x = W // 2 - 145
+    tri_y = cy + cta_h // 2
+    draw.polygon([(tri_x - 8, tri_y - 10), (tri_x - 8, tri_y + 10), (tri_x + 10, tri_y)], fill=(15, 15, 20, 255))
+    draw.text((W // 2 + 16, tri_y), "WATCH FULL REEL", fill=(15, 15, 20, 255), font=f_cta, anchor="mm")
     draw.text((W // 2, 1785), handle.upper(), fill=(190, 200, 215, 180), font=f_artist, anchor="mm")
 
     dest = Path(out_path) if out_path else (cover_path.parent / "story_card.jpg")
