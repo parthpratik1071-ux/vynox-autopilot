@@ -435,3 +435,4 @@
 [2026-12-11 20:32:40] 📁 Archived record to: 2026-12-11_2026-12-10_02_departure_lane_talha_anjum.json
 [2026-12-11 20:32:40] 📊 Remaining queued items: 4
 [2026-12-11 20:32:48] ☁️ Synced queue and archive state to origin/main.
+[2026-12-12 15:54:00] ⏳ Current time (15:53 IST) is outside daily peak window (19:30–23:00 IST). Aborting off-hours dispatch to maximize organic reach.
