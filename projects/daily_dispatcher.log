@@ -436,3 +436,13 @@
 [2026-12-11 20:32:40] 📊 Remaining queued items: 4
 [2026-12-11 20:32:48] ☁️ Synced queue and archive state to origin/main.
 [2026-12-12 15:54:00] ⏳ Current time (15:53 IST) is outside daily peak window (19:30–23:00 IST). Aborting off-hours dispatch to maximize organic reach.
+[2026-12-13 11:52:35] 🎯 Daily Peak Slot (Catch-Up Rescue (39.3h since last Reel)) active (11:52 IST). Proceeding...
+[2026-12-13 11:52:35] 📦 Processing queue item (ai_lyric): 2026-12-10_01_4am_in_karachi_voxelverse.json
+[2026-12-13 11:52:35] 🎬 Uploading video: /home/pratik/stickman-video-director/projects/series-dhh-lyric-videos/4am-voxelverse/output/film_4am-voxelverse.mp4
+[2026-12-13 11:53:10] ✅ Reel posted successfully: https://www.instagram.com/reel/Dg4Oaz8Thc3/
+[2026-12-13 11:53:10] 🎨 Rendering high-aesthetic glassmorphic Story Promo Card for '4AM in Karachi — Talha Anjum | VOXELVERSE 3D Lyric Reel'...
+[2026-12-13 11:53:11] 📸 Publishing companion Story Promo Card (story_card.jpg) to Instagram Stories...
+[2026-12-13 11:53:28] ✅ Story Promo Card live on Instagram Stories! (ID: 4051051581247174273)
+[2026-12-13 11:53:29] ℹ️ YouTube Shorts cross-posting skipped (YOUTUBE_AUTH_FAILED)
+[2026-12-13 11:53:29] 📁 Archived record to: 2026-12-13_2026-12-10_01_4am_in_karachi_voxelverse.json
+[2026-12-13 11:53:29] 📊 Remaining queued items: 3
