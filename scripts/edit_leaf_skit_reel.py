@@ -18,7 +18,7 @@ import numpy as np
 from PIL import Image
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SRC_MP4 = REPO_ROOT / "projects" / "cartoon-face-studio" / "output" / "leaf_skit_final.mp4"
+SRC_MP4 = REPO_ROOT / "projects" / "cartoon-face-studio" / "output" / "leaf_skit_no_music.mp4"
 OUT_DIR = REPO_ROOT / "projects" / "series-dhh-lyric-videos" / "nonchalant-leaf-edit" / "output"
 RAW_EDIT_MP4 = OUT_DIR / "_raw_video.mp4"
 FINAL_MP4 = OUT_DIR / "film_nonchalant-leaf-edit.mp4"
