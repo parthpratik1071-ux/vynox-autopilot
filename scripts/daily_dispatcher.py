@@ -220,6 +220,27 @@ def dispatch_next(force=False, fast_exact=False):
                 active_slot = (idx, s_start, s_end, s_name, s_type)
                 break
 
+        # Catch-Up Rescue: if GitHub cron was delayed past midnight and no Reel shipped in >=26h,
+        # publish during waking hours (09:00-23:30 IST) so a cron delay never drops a full day.
+        catchup_due = False
+        if active_slot is None and not today_posts and (9 * 60 <= mins_now <= 23 * 60 + 30):
+            recent_for_catchup = sorted(ARCHIVE_DIR.glob("*.json"), reverse=True)
+            hours_since_last = 999.0
+            for ap in recent_for_catchup:
+                try:
+                    ad = json.loads(ap.read_text(encoding="utf-8"))
+                    if ad.get("status") == "deleted_from_instagram":
+                        continue
+                    pdt = parse_dt(ad.get("published_at"))
+                    if pdt:
+                        hours_since_last = (now - pdt).total_seconds() / 3600.0
+                        break
+                except Exception:
+                    pass
+            if hours_since_last >= 26.0:
+                catchup_due = True
+                active_slot = (0, 9 * 60, 23 * 60 + 30, f"Catch-Up Rescue ({hours_since_last:.1f}h since last Reel)", "ai_lyric")
+
         if active_slot is not None:
             idx, s_start, s_end, s_name, s_type = active_slot
             active_slot_idx = idx + 1
@@ -242,7 +263,7 @@ def dispatch_next(force=False, fast_exact=False):
     # -------------------------------------------------------------
     # ZERO-SUSPENSION BAN-SHIELD: Minimum 60-Minute Spacing Guard
     # -------------------------------------------------------------
-    recent_archives = sorted(ARCHIVE_DIR.glob("*.json"), key=os.path.getmtime, reverse=True)
+    recent_archives = sorted(ARCHIVE_DIR.glob("*.json"), reverse=True)
     if recent_archives:
         try:
             with open(recent_archives[0], "r") as f:
