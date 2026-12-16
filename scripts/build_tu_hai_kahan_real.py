@@ -134,37 +134,52 @@ def main():
     for f_idx in range(total_frames):
         t = f_idx / FPS
         e = float(rms[f_idx])
-        # Seamless ping-pong / loop over real clip frames
+        # Seamless ping-pong / loop over real clip frames + subtle forward POV push
         n_src = len(src_frames)
         idx = f_idx % (2 * n_src - 2)
         if idx >= n_src:
             idx = 2 * n_src - 2 - idx
-        bg = src_frames[idx].astype(np.float32)
+        raw_bg = src_frames[idx]
+        pov_zoom = 1.0 + 0.08 * ((t % 4.0) / 4.0)
+        cw_bg, ch_bg = int(round(W / pov_zoom)), int(round(H / pov_zoom))
+        bx0, by0 = (W - cw_bg) // 2, (H - ch_bg) // 2
+        bg_zoomed = cv2.resize(raw_bg[by0:by0 + ch_bg, bx0:bx0 + cw_bg], (W, H), interpolation=cv2.INTER_LINEAR)
         # Moody nocturnal darken + vignette so floating lyrics pop cleanly
-        bg = np.clip(bg * 0.62 * vig, 0, 255).astype(np.uint8)
+        bg = np.clip(bg_zoomed.astype(np.float32) * 0.62 * vig, 0, 255).astype(np.uint8)
+        bg_pil = Image.fromarray(cv2.cvtColor(bg, cv2.COLOR_BGR2RGB)).convert("RGBA")
 
-        # Find active lyric
-        active = None
+        # Forward-moving depth approach: as current line passes camera, next line emerges ahead
         for lyr in LYRICS:
-            if lyr["start"] <= t <= lyr["end"]:
-                active = lyr
-                break
+            s_t, e_t = lyr["start"], lyr["end"]
+            # Preview next line 0.45s early in the distance
+            if not (s_t - 0.45 <= t <= e_t + 0.20):
+                continue
+            dur_l = max(0.5, e_t - s_t)
+            prog = (t - s_t) / dur_l  # <0 approaching from distance, 0..1 active, >1 passing camera
+            if prog < 0.0:
+                u = max(0.0, (t - (s_t - 0.45)) / 0.45)
+                sc = 0.55 + 0.25 * u
+                alpha = 0.55 * u
+                y_off = int(round(-45 * (1.0 - u)))
+            elif prog <= 1.0:
+                sc = 0.80 + 0.26 * prog
+                alpha = min(1.0, 0.55 + 0.45 * min(1.0, prog / 0.25))
+                y_off = int(round(12 * prog + math.sin(t * 2.1) * 7.0))
+            else:
+                u = min(1.0, (t - e_t) / 0.20)
+                sc = 1.06 + 0.28 * u
+                alpha = max(0.0, 1.0 - u)
+                y_off = int(round(12 + 38 * u))
 
-        if active:
-            dt_in = t - active["start"]
-            dt_out = active["end"] - t
-            alpha = min(1.0, dt_in / 0.28, dt_out / 0.22)
-            ov = render_lyric_overlay(active["top"], active["main"], active["gold"], alpha, e)
-            # Gentle floating bob + sway
-            dy_float = int(round(math.sin(t * 2.1) * 9.0))
-            dx_float = int(round(math.sin(t * 1.1) * 5.0))
-            ov_shifted = ov.transform(ov.size, Image.Transform.AFFINE, (1, 0, -dx_float, 0, 1, -dy_float))
-            bg_pil = Image.fromarray(cv2.cvtColor(bg, cv2.COLOR_BGR2RGB)).convert("RGBA")
-            comp = Image.alpha_composite(bg_pil, ov_shifted).convert("RGB")
-            out_bgr = cv2.cvtColor(np.array(comp), cv2.COLOR_RGB2BGR)
-        else:
-            out_bgr = bg
+            ov = render_lyric_overlay(lyr["top"], lyr["main"], lyr["gold"], alpha, e)
+            nw, nh = max(1, int(round(W * sc))), max(1, int(round(H * sc)))
+            ov_scaled = ov.resize((nw, nh), Image.Resampling.BILINEAR)
+            layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+            dx_float = int(round(math.sin(t * 1.1) * 4.0))
+            layer.paste(ov_scaled, ((W - nw) // 2 + dx_float, (H - nh) // 2 + y_off), ov_scaled)
+            bg_pil = Image.alpha_composite(bg_pil, layer)
 
+        out_bgr = cv2.cvtColor(np.array(bg_pil.convert("RGB")), cv2.COLOR_RGB2BGR)
         writer.write(out_bgr)
 
     writer.release()
