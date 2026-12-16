@@ -19,7 +19,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PROJ_DIR = REPO_ROOT / "projects" / "series-dhh-lyric-videos" / "tu-hai-kahan-real"
-CLIP_MP4 = PROJ_DIR / "clips" / "clip2.mp4"
+CLIP_MP4 = Path("/home/pratik/Downloads/225775.mp4")
 AUDIO_WAV = PROJ_DIR / "audio" / "clip_raw.wav"
 OUT_DIR = PROJ_DIR / "output"
 RAW_MP4 = OUT_DIR / "_raw_video.mp4"
