@@ -504,21 +504,24 @@ def apply_frame_state(frame_num: int, total_frames: int, fps: int, fft: dict, en
     vox = fft["vocals"][f_idx]
     highs = fft["highs"][f_idx]
 
-    # Deliberate continuous dolly along Y (-3.5 -> 24.4) passing physically through Portal at y=13.8 around t=6.2s!
-    # Slight smooth acceleration through the drop (t=11.0s)
+    # Directed Cinema Camera (v2): focal breathing + low-angle hero tilt on drop
+    cam.data.lens = 40.0 + 7.5 * math.sin(p * math.pi) + (3.5 * bass if t >= 11.0 else 0.0)
+    cam.data.dof.aperture_fstop = 2.2
+    drop_tilt = 0.12 * min(1.0, max(0.0, (t - 11.0) / 1.5))
     cam_y = -3.4 + 27.6 * (0.85 * p + 0.15 * (0.5 - 0.5 * math.cos(math.pi * p)))
     cam_x = 0.28 * math.sin(t * 0.42) - (0.35 * math.sin(max(0.0, t - 11.0) * 0.65) if t > 11.0 else 0.0)
-    cam_z = 0.54 + 0.14 * math.sin(p * math.pi * 1.5) - 0.025 * bass
+    cam_z = 0.54 + 0.14 * math.sin(p * math.pi * 1.5) - 0.025 * bass - (0.06 * min(1.0, max(0.0, (t - 11.0) / 1.5)))
     cam.location = (cam_x, cam_y, cam_z)
-    cam_target.location = (cam_x * 0.35, cam_y + 3.45, 0.58 + 0.05 * math.sin(t * 0.5))
+    cam_target.location = (cam_x * 0.35, cam_y + 3.45, 0.58 + drop_tilt + 0.05 * math.sin(t * 0.5))
 
     key_spot.location = (cam_x - 1.35, cam_y + 1.2, 2.55)
     key_spot.data.energy = 780.0 + 950.0 * drums
     solar_spot.data.energy = (2400.0 + 3600.0 * drums + 2200.0 * bass) if t >= 5.5 else 1100.0
 
-    # Bass modulates monumental corridor rib scale subtly (never jittery!)
+    # Bass modulates monumental corridor rib scale in a traveling architectural wave
     for i, rib in enumerate(env["corridor_ribs"]):
-        rib.scale.z = 5.15 + 0.55 * bass * (1.0 if i % 2 == 0 else 0.7)
+        wave = 0.65 + 0.35 * math.sin(t * 2.8 - i * 0.6)
+        rib.scale.z = 5.15 + 0.65 * bass * wave
     for i, pil in enumerate(env["sanctuary_pillars"]):
         pil.scale.z = 6.3 + 0.75 * bass
 
@@ -560,20 +563,27 @@ def apply_frame_state(frame_num: int, total_frames: int, fps: int, fft: dict, en
             ch.hide_viewport = not visible
         if not visible:
             continue
-        # Smooth cubic emergence over 0.32s, soft retreat over 0.24s
-        if t < s_t + 0.32:
-            u = max(0.0, min(1.0, (t - s_t) / 0.32))
-            ease = 1.0 - (1.0 - u) ** 3
-            root.location = (bx, by + (1.0 - ease) * 0.65, bz - (1.0 - ease) * 0.18)
-            sc = 0.86 + 0.14 * ease + 0.025 * vox
+        # Smooth staggered per-line cubic emergence (0.09s cascade) + soft retreat
+        if t < s_t + 0.48:
+            root.location = (bx, by, bz)
+            sc = 1.0 + 0.025 * vox
+            children_sorted = sorted(root.children, key=lambda o: o.location.z, reverse=True)
+            for li, ch in enumerate(children_sorted):
+                lu = max(0.0, min(1.0, (t - (s_t + li * 0.09)) / 0.30))
+                lease = 1.0 - (1.0 - lu) ** 3
+                ch.scale = (max(0.01, 0.82 + 0.18 * lease),) * 3
         elif t > e_t - 0.22:
             u = max(0.0, min(1.0, (t - (e_t - 0.22)) / 0.22))
             ease = u ** 2
             root.location = (bx, by - ease * 0.85, bz + ease * 0.15)
             sc = max(0.01, (1.0 - 0.25 * ease))
+            for ch in root.children:
+                ch.scale = (1.0, 1.0, 1.0)
         else:
             root.location = (bx, by, bz + 0.02 * math.sin(t * 2.2) + 0.018 * vox)
             sc = 1.0 + 0.03 * vox + (0.02 * bass if sp.get("heavy") else 0.0)
+            for ch in root.children:
+                ch.scale = (1.0, 1.0, 1.0)
         root.scale = (sc, sc, sc)
 
     # Subtle vocal edge warmth on 3D typography
@@ -603,7 +613,7 @@ def main():
     scene.render.resolution_y = int(cfg.get("height", 1920))
     scene.render.resolution_percentage = 100
     scene.render.fps = fps
-    scene.frame_start = 1
+    scene.frame_start = int(cfg.get("frame_start", 1))
     scene.frame_end = total_frames
     scene.view_settings.view_transform = "AgX"
     scene.view_settings.look = "AgX - Medium High Contrast"
