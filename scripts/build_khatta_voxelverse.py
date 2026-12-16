@@ -108,7 +108,7 @@ def main():
         "font_italic": str((REPO_ROOT / "assets/fonts/PlayfairDisplay-Italic.ttf").resolve()),
         "lyrics": LYRIC_INSTALLATIONS,
         "fft": fft,
-        "frame_start": 204,
+        "frame_start": 1,
     }
     voxelverse_cinema.run_voxelverse_blender(cfg)
 
