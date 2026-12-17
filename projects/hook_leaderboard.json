@@ -69,8 +69,8 @@
   },
   "winner:dhh_indie_lyrics": {
     "niche": "dhh_indie_lyrics",
-    "runs": 5,
-    "avg_engagement_pct": 5.43,
+    "runs": 6,
+    "avg_engagement_pct": 5.64,
     "best_views": 2360,
     "best_hook": "Drop the next song you want in 2D Sunset or Dark 3D 👇🔥",
     "media_scores": {
@@ -78,8 +78,9 @@
       "4049137488467157248": 4.93,
       "4046274641785649663": 7.55,
       "4032467339089596640": 3.98,
-      "4052653445802233312": 7.14
+      "4052653445802233312": 7.14,
+      "4054210938617640678": 6.67
     },
-    "updated_at": "2026-12-17T17:22:37.266962+05:30"
+    "updated_at": "2026-12-18T01:32:19.256597+05:30"
   }
 }
