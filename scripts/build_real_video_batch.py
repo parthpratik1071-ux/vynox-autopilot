@@ -26,6 +26,7 @@ DURATION = 16.0
 W, H = 1080, 1920
 
 RAIN_CLIP = REPO_ROOT / "projects" / "series-dhh-lyric-videos" / "tu-hai-kahan-real" / "clips" / "clip2.mp4"
+RAIN2_CLIP = REPO_ROOT / "projects" / "series-dhh-lyric-videos" / "baarishein-real" / "clips" / "clip_rain2.mp4"
 CLOUD_CLIP = Path("/home/pratik/Downloads/225775.mp4")
 
 BATCH = [
@@ -89,7 +90,7 @@ BATCH = [
         "song_title": "Baarishein",
         "artist": "Anuv Jain",
         "slot_type": "ai_2d_lyric",
-        "clip": RAIN_CLIP,
+        "clip": RAIN2_CLIP,
         "cover_t": 8.0,
         "story_lyric": "Dil ke darmiyaan baarishein hain, baarishein...",
         "first_lyric": "sun zara mere paas aa",
@@ -111,10 +112,10 @@ BATCH = [
 ]
 
 
-def load_bg_frames(clip_path: Path) -> list[np.ndarray]:
+def load_bg_frames(clip_path: Path, max_frames: int = 480) -> list[np.ndarray]:
     cap = cv2.VideoCapture(str(clip_path))
     frames = []
-    while True:
+    while len(frames) < max_frames:
         ok, fr = cap.read()
         if not ok:
             break
