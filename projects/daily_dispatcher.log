@@ -519,3 +519,4 @@
 [2026-12-30 13:55:03] ⏸️ AUTHENTICATION HEALTH CHECK FAILED: SESSION_EXPIRED
 [2026-12-30 13:55:03]    Reason: Saved session cookie is expired (LoginRequired) and no fallback credentials provided.
 [2026-12-30 13:55:03] 🛡️ PRESERVING QUEUE: All 2 queued Reels remain staged untouched (Next: 2026-12-26_02_agency_real.json).
+[2026-12-30 13:56:09] ☁️ Synced queue and archive state to origin/main.
