@@ -515,3 +515,7 @@
 [2026-12-28 20:31:11] 📊 Remaining queued items: 2
 [2026-12-28 20:31:20] ☁️ Synced queue and archive state to origin/main.
 [2026-12-28 21:45:16] ✅ Daily 1/1 Peak Reel already published today (2026-12-28). Protecting reach & consistency.
+[2026-12-30 13:53:43] ⚠️ Git sync skipped: Command '['git', 'pull', '--rebase', '--autostash', 'origin', 'main']' timed out after 15 seconds
+[2026-12-30 13:55:03] ⏸️ AUTHENTICATION HEALTH CHECK FAILED: SESSION_EXPIRED
+[2026-12-30 13:55:03]    Reason: Saved session cookie is expired (LoginRequired) and no fallback credentials provided.
+[2026-12-30 13:55:03] 🛡️ PRESERVING QUEUE: All 2 queued Reels remain staged untouched (Next: 2026-12-26_02_agency_real.json).
