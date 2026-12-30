@@ -235,14 +235,7 @@ def main():
     sky.sun_elevation = math.radians(11.0)
     sky.sun_rotation = math.radians(28.0)
     nt.links.new(sky.outputs["Color"], bg.inputs["Color"])
-    bg.inputs["Strength"].default_value = 0.65
-
-    out_node = nt.nodes.get("World Output")
-    vol = nt.nodes.new("ShaderNodeVolumeScatter")
-    vol.inputs["Color"].default_value = (1.0, 0.86, 0.68, 1.0)
-    vol.inputs["Density"].default_value = 0.012
-    vol.inputs["Anisotropy"].default_value = 0.55
-    nt.links.new(vol.outputs["Volume"], out_node.inputs["Volume"])
+    bg.inputs["Strength"].default_value = 0.85
 
     bpy.ops.object.light_add(type="SUN", location=(6.0, -4.0, 10.0))
     sun = bpy.context.active_object
