@@ -48,6 +48,7 @@ def main():
         "height": 1920,
         "samples": 6,
         "frames_dir": str(FRAMES_DIR.resolve()),
+        "tex_dir": str((REPO_ROOT / "assets/voxel_textures").resolve()),
         "font_bold": str((REPO_ROOT / "assets/fonts/Poppins-Bold.ttf").resolve()),
         "font_italic": str((REPO_ROOT / "assets/fonts/PlayfairDisplay-Italic.ttf").resolve()),
         "lyrics": LYRICS,
