@@ -29,14 +29,15 @@
   },
   "winner:general": {
     "niche": "general",
-    "runs": 1,
-    "avg_engagement_pct": 3.39,
+    "runs": 2,
+    "avg_engagement_pct": 12.41,
     "best_views": 177,
     "best_hook": "Which frame hit the hardest? Drop it below! 🖤✨",
     "media_scores": {
-      "4036785557610501556": 3.39
+      "4036785557610501556": 3.39,
+      "4064002781256640325": 21.43
     },
-    "updated_at": "2026-11-23T21:01:26.629936+05:30"
+    "updated_at": "2026-12-31T18:55:13.642091+05:30"
   },
   "template:romantic_lofi": {
     "niche": "romantic_lofi",
